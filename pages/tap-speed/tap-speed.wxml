@@ -30,7 +30,13 @@
       <text class="count">{{countNum}}</text>
     </view>
 
-    <view wx:elif="{{phase === 'run'}}" class="pad run" catchtouchstart="onHit">
+    <view
+      wx:elif="{{phase === 'run'}}"
+      class="pad run"
+      catchtouchstart="onPointerDown"
+      catchtouchend="onPointerUp"
+      catchtouchcancel="onPointerCancel"
+    >
       <text class="taps">{{taps}}</text>
       <text class="sub">剩余 {{remainText}} 秒</text>
     </view>

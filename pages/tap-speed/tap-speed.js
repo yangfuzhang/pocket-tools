@@ -34,6 +34,23 @@ function rankOf(cps) {
   return '再快点'
 }
 
+function touchKey(touch) {
+  return String(touch.identifier)
+}
+
+function fingersAlreadyDown(event) {
+  const changed = Object.create(null)
+  const incoming = event.changedTouches || []
+  for (let i = 0; i < incoming.length; i++) changed[touchKey(incoming[i])] = true
+  const prior = []
+  const touches = event.touches || []
+  for (let i = 0; i < touches.length; i++) {
+    const key = touchKey(touches[i])
+    if (!changed[key]) prior.push(key)
+  }
+  return prior
+}
+
 function remember(sec, cps) {
   const all = readBests()
   const prev = typeof all[sec] === 'number' ? all[sec] : 0
@@ -60,6 +77,7 @@ Page({
 
   onLoad() {
     this.taps = 0
+    this.resetPointers()
     this.setData({ bestText: bestTextOf(DEFAULT_SEC) })
   },
 
@@ -81,10 +99,16 @@ Page({
     this.endTimer = null
   },
 
+  resetPointers() {
+    this.downIds = Object.create(null)
+    this.activeId = null
+  },
+
   abort() {
     this.clearTimers()
     wx.setKeepScreenOn({ keepScreenOn: false })
     this.taps = 0
+    this.resetPointers()
     this.setData({ phase: 'idle', taps: 0 })
   },
 
@@ -94,6 +118,7 @@ Page({
     if (!sec || sec === this.data.sec) return
     this.clearTimers()
     this.taps = 0
+    this.resetPointers()
     this.setData({
       sec,
       phase: 'idle',
@@ -123,6 +148,7 @@ Page({
     const ms = this.data.sec * 1000
     this.endAt = Date.now() + ms
     this.taps = 0
+    this.resetPointers()
     this.setData({
       phase: 'run',
       taps: 0,
@@ -143,21 +169,59 @@ Page({
     if (remainText !== this.data.remainText) this.setData({ remainText })
   },
 
-  onHit(event) {
+  // One score: the first finger to land on an empty pad, counted once when that finger lifts.
+  // Extra fingers add nothing, and a finger that stays down does not repeat.
+  onPointerDown(event) {
     if (this.data.phase !== 'run') return
     if (Date.now() >= this.endAt) {
       this.finish()
       return
     }
-    const add = (event.changedTouches && event.changedTouches.length) || 1
-    this.taps += add
+    if (!this.downIds) this.resetPointers()
+    const changed = event.changedTouches || []
+    const occupied = Object.keys(this.downIds).length > 0 || fingersAlreadyDown(event).length > 0
+    if (this.activeId == null && !occupied && changed.length) {
+      this.activeId = touchKey(changed[0])
+    }
+    for (let i = 0; i < changed.length; i++) this.downIds[touchKey(changed[i])] = true
+  },
+
+  onPointerUp(event) {
+    if (!this.downIds) this.resetPointers()
+    const changed = event.changedTouches || []
+    let released = false
+    for (let i = 0; i < changed.length; i++) {
+      const key = touchKey(changed[i])
+      delete this.downIds[key]
+      if (this.activeId != null && key === this.activeId) {
+        this.activeId = null
+        released = true
+      }
+    }
+    if (!released || this.data.phase !== 'run') return
+    if (Date.now() >= this.endAt) {
+      this.finish()
+      return
+    }
+    this.taps += 1
     this.setData({ taps: this.taps })
+  },
+
+  onPointerCancel(event) {
+    if (!this.downIds) this.resetPointers()
+    const changed = event.changedTouches || []
+    for (let i = 0; i < changed.length; i++) {
+      const key = touchKey(changed[i])
+      delete this.downIds[key]
+      if (this.activeId != null && key === this.activeId) this.activeId = null
+    }
   },
 
   finish() {
     if (this.data.phase === 'done') return
     this.clearTimers()
     wx.setKeepScreenOn({ keepScreenOn: false })
+    this.resetPointers()
     const taps = this.taps
     const cps = taps / this.data.sec
     const best = remember(this.data.sec, cps)
