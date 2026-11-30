@@ -1,0 +1,6 @@
+<view class="page" wx:if="{{tools.length}}">
+  <view class="card">
+    <tool-grid tools="{{tools}}" bind:open="onOpen" />
+  </view>
+</view>
+<view class="card empty" wx:else>暂无收藏</view>

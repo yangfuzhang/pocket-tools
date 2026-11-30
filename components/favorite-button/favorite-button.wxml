@@ -1,0 +1,3 @@
+<view class="btn {{active ? 'on' : ''}}" catchtap="onToggle" hover-class="btn-hover" hover-stay-time="80">
+  <text>{{active ? '已收藏' : '收藏'}}</text>
+</view>

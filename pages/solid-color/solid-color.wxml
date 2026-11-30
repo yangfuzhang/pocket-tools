@@ -1,0 +1,23 @@
+<view class="screen" style="background: {{color}};" bindtap="onToggle">
+  <block wx:if="{{showControls}}">
+    <view class="back" style="top: {{statusBarHeight + 8}}px;" catchtap="onBack">返回</view>
+
+    <view class="panel" catchtap="onHold">
+      <text class="title">纯色背景</text>
+      <favorite-button tool-id="solid-color" />
+      <view class="swatches">
+        <view
+          class="swatch-wrap"
+          wx:for="{{colors}}"
+          wx:key="value"
+          data-value="{{item.value}}"
+          catchtap="onPick"
+        >
+          <view class="swatch {{color === item.value ? 'on' : ''}}" style="background: {{item.value}};"></view>
+          <text class="swatch-name">{{item.name}}</text>
+        </view>
+      </view>
+      <text class="hint">点击空白处隐藏，再点一下恢复</text>
+    </view>
+  </block>
+</view>

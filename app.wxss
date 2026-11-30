@@ -1,0 +1,14 @@
+page {
+  background: #faf8f2;
+  color: #000000;
+  font-size: 28rpx;
+  line-height: 1.4;
+}
+
+.card {
+  margin: 0 24rpx 28rpx;
+  background: #ffffff;
+  border: 3px solid #000000;
+  border-radius: 16rpx;
+  box-shadow: 6px 6px 0 #000000;
+}

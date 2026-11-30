@@ -1,0 +1,46 @@
+<view class="page">
+  <favorite-button tool-id="tap-speed" />
+
+  <view class="presets" wx:if="{{phase === 'idle' || phase === 'done'}}">
+    <view
+      class="chip {{sec === item.sec ? 'on' : ''}}"
+      wx:for="{{durations}}"
+      wx:key="sec"
+      data-sec="{{item.sec}}"
+      bindtap="onPick"
+      hover-class="chip-hover"
+      hover-stay-time="70"
+    >{{item.label}}</view>
+  </view>
+
+  <view class="stage">
+    <view
+      wx:if="{{phase === 'idle'}}"
+      class="pad"
+      bindtap="onStart"
+      hover-class="pad-hover"
+      hover-stay-time="80"
+    >
+      <text class="title">开始</text>
+      <text class="sub">{{sec}} 秒内尽量多点</text>
+      <text class="best" wx:if="{{bestText}}">最好 {{bestText}} 次/秒</text>
+    </view>
+
+    <view wx:elif="{{phase === 'count'}}" class="pad">
+      <text class="count">{{countNum}}</text>
+    </view>
+
+    <view wx:elif="{{phase === 'run'}}" class="pad run" catchtouchstart="onHit">
+      <text class="taps">{{taps}}</text>
+      <text class="sub">剩余 {{remainText}} 秒</text>
+    </view>
+
+    <view wx:else class="pad">
+      <text class="taps">{{taps}}</text>
+      <text class="cps">{{cpsText}} 次/秒</text>
+      <view class="stamp"><text class="stamp-text">{{rank}}</text></view>
+      <text class="best" wx:if="{{bestText}}">最好 {{bestText}} 次/秒</text>
+      <view class="again" bindtap="onStart" hover-class="again-hover" hover-stay-time="80">再来一次</view>
+    </view>
+  </view>
+</view>

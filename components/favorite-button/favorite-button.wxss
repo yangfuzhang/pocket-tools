@@ -1,0 +1,30 @@
+:host {
+  display: flex;
+  justify-content: flex-end;
+  padding: 20rpx 32rpx;
+}
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 72rpx;
+  padding: 0 32rpx;
+  border: 3px solid #000000;
+  border-radius: 12rpx;
+  background: #ffffff;
+  box-shadow: 4px 4px 0 #000000;
+  color: #000000;
+  font-size: 28rpx;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.btn.on {
+  background: #febf03;
+}
+
+.btn-hover {
+  box-shadow: none;
+  transform: translate(4px, 4px);
+}

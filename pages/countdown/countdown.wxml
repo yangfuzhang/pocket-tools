@@ -1,0 +1,72 @@
+<view class="page {{full ? 'full' : ''}} {{showHours ? 'hours' : ''}}">
+  <block wx:if="{{!full}}">
+    <view class="nav" style="padding-top: {{statusBarHeight}}px; height: {{navBarHeight}}px;">
+      <view class="back" bindtap="onBack">返回</view>
+      <text class="nav-title">倒计时</text>
+    </view>
+    <favorite-button tool-id="countdown" />
+  </block>
+
+  <view class="stage" bindtap="onStageTap">
+    <view class="groups">
+      <block wx:for="{{groups}}" wx:for-item="group" wx:for-index="groupIndex" wx:key="key">
+        <text class="colon" wx:if="{{groupIndex > 0}}">:</text>
+        <view class="unit" wx:for="{{group.digits}}" wx:for-item="digit" wx:key="key">
+          <view class="half top"><text class="num">{{digit.curr}}</text></view>
+          <view class="half bottom"><text class="num">{{digit.flip ? digit.prev : digit.curr}}</text></view>
+          <view class="hinge"></view>
+          <block wx:if="{{digit.flip}}">
+            <view class="flap top-flap"><text class="num">{{digit.prev}}</text></view>
+            <view class="flap bottom-flap"><text class="num">{{digit.curr}}</text></view>
+          </block>
+        </view>
+      </block>
+    </view>
+    <text class="done" wx:if="{{finished}}">时间到</text>
+  </view>
+
+  <block wx:if="{{!full}}">
+    <view class="presets">
+      <view
+        class="chip {{duration === item.ms ? 'on' : ''}}"
+        wx:for="{{presets}}"
+        wx:key="ms"
+        data-ms="{{item.ms}}"
+        bindtap="onPick"
+        hover-class="chip-hover"
+        hover-stay-time="70"
+      >{{item.label}}</view>
+    </view>
+
+    <picker mode="multiSelector" range="{{pickerRange}}" value="{{pickerValue}}" bindchange="onCustom">
+      <view class="custom {{customOn ? 'on' : ''}}" hover-class="chip-hover" hover-stay-time="70">
+        <text>自定义</text>
+        <text>{{customLabel}}</text>
+      </view>
+    </picker>
+
+    <view class="actions">
+      <view class="btn primary" wx:if="{{!running}}" bindtap="onStart" hover-class="btn-hover" hover-stay-time="80">{{actionText}}</view>
+      <view class="btn primary" wx:else bindtap="onPause" hover-class="btn-hover" hover-stay-time="80">暂停</view>
+      <view class="btn" bindtap="onReset" hover-class="btn-hover" hover-stay-time="80">重置</view>
+      <view class="btn icon-btn" bindtap="onFull" hover-class="btn-hover" hover-stay-time="80">
+        <image class="fs-img" src="/assets/icons/expand.png" mode="aspectFit" />
+      </view>
+    </view>
+
+    <view class="ad-slot" wx:if="{{showAd}}">
+      <ad
+        unit-id="adunit-4281579146d15bae"
+        bindload="adLoad"
+        binderror="adError"
+        bindclose="adClose"
+      ></ad>
+    </view>
+  </block>
+
+  <view class="full-bar" wx:if="{{full && showExit}}">
+    <view class="icon-hit" catchtap="onExitFull">
+      <image class="fs-img" src="/assets/icons/shrink.png" mode="aspectFit" />
+    </view>
+  </view>
+</view>

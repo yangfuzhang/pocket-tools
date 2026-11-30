@@ -1,0 +1,8 @@
+{
+  "navigationStyle": "custom",
+  "disableScroll": true,
+  "backgroundColor": "#FFFFFF",
+  "usingComponents": {
+    "favorite-button": "/components/favorite-button/favorite-button"
+  }
+}

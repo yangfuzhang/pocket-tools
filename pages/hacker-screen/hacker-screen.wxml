@@ -1,0 +1,20 @@
+<view class="screen {{warning ? 'alarm' : ''}}" style="padding-top: {{statusBarHeight}}px;" bindtap="onToggle">
+  <view class="lines">
+    <view class="row" wx:for="{{lines}}" wx:key="id">
+      <text class="line {{index === lines.length - 1 ? 'now' : ''}}">{{item.text}}</text>
+      <text class="cursor" wx:if="{{index === lines.length - 1 && blink}}">█</text>
+    </view>
+  </view>
+  <view class="scan"></view>
+  <view class="warn-box" wx:if="{{warning}}">
+    <text class="warn-kicker">WARNING</text>
+    <text class="warn-emoji">⚠️</text>
+    <text class="warn-title">黑客入侵</text>
+    <text class="warn-sub">系统异常</text>
+  </view>
+  <view class="bar" wx:if="{{showExit}}" catchtap="onHold">
+    <view class="exit" catchtap="onBack">退出</view>
+    <view class="warn-btn {{warning ? 'on' : ''}}" catchtap="onWarning">{{warning ? '关闭警告' : '红色警告'}}</view>
+    <favorite-button tool-id="hacker-screen" />
+  </view>
+</view>

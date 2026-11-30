@@ -1,0 +1,20 @@
+<view class="page">
+  <block wx:if="{{sections.length}}">
+    <view class="card" wx:for="{{sections}}" wx:key="id">
+      <view class="stamp">
+        <text class="stamp-text">{{item.name}}</text>
+      </view>
+      <tool-grid wx:if="{{item.tools.length}}" tools="{{item.tools}}" bind:open="onOpen" />
+      <text class="section-empty" wx:else>暂无工具</text>
+    </view>
+  </block>
+  <view class="card empty" wx:else>暂无工具</view>
+  <view class="ad-slot" wx:if="{{showAd}}">
+    <ad
+      unit-id="adunit-4281579146d15bae"
+      bindload="adLoad"
+      binderror="adError"
+      bindclose="adClose"
+    ></ad>
+  </view>
+</view>

@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "测手速",
+  "navigationBarBackgroundColor": "#FAF8F2",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#FAF8F2",
+  "disableScroll": true,
+  "usingComponents": {
+    "favorite-button": "/components/favorite-button/favorite-button"
+  }
+}

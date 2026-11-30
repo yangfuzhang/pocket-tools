@@ -1,0 +1,40 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/favorites/favorites",
+    "pages/solid-color/solid-color",
+    "pages/countdown/countdown",
+    "pages/tap-speed/tap-speed",
+    "pages/color-match/color-match",
+    "pages/incoming-call/incoming-call",
+    "pages/hacker-screen/hacker-screen"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#FAF8F2",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "我的口袋工具盒",
+    "backgroundColor": "#FAF8F2",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#000000",
+    "selectedColor": "#000000",
+    "backgroundColor": "#FAF8F2",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "全部"
+      },
+      {
+        "pagePath": "pages/favorites/favorites",
+        "text": "收藏"
+      }
+    ]
+  },
+  "style": "v2",
+  "componentFramework": "glass-easel",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

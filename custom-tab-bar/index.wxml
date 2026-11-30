@@ -1,0 +1,13 @@
+<view class="bar">
+  <view
+    class="tab {{selected === index ? 'on' : ''}}"
+    wx:for="{{list}}"
+    wx:key="pagePath"
+    data-index="{{index}}"
+    bindtap="onSwitch"
+    hover-class="tab-hover"
+    hover-stay-time="80"
+  >
+    <text>{{item.text}}</text>
+  </view>
+</view>

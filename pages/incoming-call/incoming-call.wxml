@@ -1,0 +1,128 @@
+<view class="page {{calling ? 'calling' : ''}}">
+  <block wx:if="{{!calling}}">
+    <view class="nav" style="padding-top: {{statusBarHeight}}px; height: {{navBarHeight}}px;">
+      <view class="back" bindtap="onBack">返回</view>
+      <text class="nav-title">来电显示</text>
+    </view>
+    <favorite-button tool-id="incoming-call" />
+
+    <view class="field">
+      <text class="field-label">姓名</text>
+      <input class="field-input" maxlength="16" placeholder="对方姓名" placeholder-class="ph" value="{{name}}" bindinput="onName" />
+    </view>
+    <view class="field">
+      <text class="field-label">号码</text>
+      <input class="field-input" type="text" maxlength="20" placeholder="手机号码" placeholder-class="ph" value="{{number}}" bindinput="onNumber" />
+    </view>
+    <view class="field">
+      <text class="field-label">归属地</text>
+      <input class="field-input" maxlength="16" placeholder="如 上海 移动" placeholder-class="ph" value="{{place}}" bindinput="onPlace" />
+    </view>
+
+    <view class="start" bindtap="onStart" hover-class="start-hover" hover-stay-time="80">模拟来电</view>
+    <text class="note">全屏来电，会响铃并振动</text>
+
+    <view class="ad-slot" wx:if="{{showAd}}">
+      <ad
+        unit-id="adunit-4281579146d15bae"
+        bindload="adLoad"
+        binderror="adError"
+        bindclose="adClose"
+      ></ad>
+    </view>
+  </block>
+
+  <view class="call" wx:else style="padding-top: {{statusBarHeight + navBarHeight}}px;">
+    <view class="glow"></view>
+
+    <view class="identity">
+      <view class="avatar" wx:if="{{stage === 'ring' && initial}}"><text class="avatar-text">{{initial}}</text></view>
+      <view class="avatar person" wx:elif="{{stage === 'ring'}}">
+        <view class="head"></view>
+        <view class="body"></view>
+      </view>
+      <text class="call-name">{{callName}}</text>
+      <text class="call-number" wx:if="{{callNumber}}">{{callNumber}}</text>
+      <text class="call-place">{{stage === 'talk' ? timerText : callPlace}}</text>
+    </view>
+
+    <block wx:if="{{stage === 'ring'}}">
+      <view class="actions">
+        <view class="action-col">
+          <view class="round decline" bindtap="onDecline" hover-class="round-hover" hover-stay-time="80">
+            <image class="round-icon" src="/assets/call/decline.png" mode="aspectFit" />
+          </view>
+          <text class="round-label">拒绝</text>
+        </view>
+        <view class="action-col">
+          <view class="round answer" bindtap="onAnswer" hover-class="round-hover" hover-stay-time="80">
+            <image class="round-icon" src="/assets/call/answer.png" mode="aspectFit" />
+          </view>
+          <text class="round-label">接听</text>
+        </view>
+      </view>
+    </block>
+
+    <block wx:else>
+      <view class="pad" wx:if="{{keypadOn}}">
+        <text class="dialed">{{dialed}}</text>
+        <view class="keys">
+          <view class="key" wx:for="{{keys}}" wx:key="d" data-key="{{item.d}}" bindtap="onKey" hover-class="key-hover" hover-stay-time="60">
+            <text class="key-d">{{item.d}}</text>
+            <text class="key-s">{{item.s}}</text>
+          </view>
+        </view>
+        <text class="hide-pad" bindtap="onKeypad">隐藏</text>
+      </view>
+
+      <view class="tools" wx:else>
+        <view class="tool-row">
+          <view class="tool" bindtap="onMute">
+            <view class="tool-btn {{muted ? 'on' : ''}}" hover-class="tool-hover" hover-stay-time="70">
+              <image class="tool-icon" src="{{muted ? '/assets/call/mute-on.png' : '/assets/call/mute.png'}}" mode="aspectFit" />
+            </view>
+            <text class="tool-label">静音</text>
+          </view>
+          <view class="tool" bindtap="onKeypad">
+            <view class="tool-btn" hover-class="tool-hover" hover-stay-time="70">
+              <image class="tool-icon" src="/assets/call/keypad.png" mode="aspectFit" />
+            </view>
+            <text class="tool-label">键盘</text>
+          </view>
+          <view class="tool" bindtap="onSpeaker">
+            <view class="tool-btn {{speaker ? 'on' : ''}}" hover-class="tool-hover" hover-stay-time="70">
+              <image class="tool-icon" src="{{speaker ? '/assets/call/speaker-on.png' : '/assets/call/speaker.png'}}" mode="aspectFit" />
+            </view>
+            <text class="tool-label">免提</text>
+          </view>
+        </view>
+        <view class="tool-row">
+          <view class="tool">
+            <view class="tool-btn" hover-class="tool-hover" hover-stay-time="70">
+              <image class="tool-icon" src="/assets/call/add.png" mode="aspectFit" />
+            </view>
+            <text class="tool-label">添加通话</text>
+          </view>
+          <view class="tool">
+            <view class="tool-btn" hover-class="tool-hover" hover-stay-time="70">
+              <image class="tool-icon" src="/assets/call/video.png" mode="aspectFit" />
+            </view>
+            <text class="tool-label">视频</text>
+          </view>
+          <view class="tool">
+            <view class="tool-btn" hover-class="tool-hover" hover-stay-time="70">
+              <image class="tool-icon" src="/assets/call/contacts.png" mode="aspectFit" />
+            </view>
+            <text class="tool-label">通讯录</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="hang">
+        <view class="round decline" bindtap="onHangup" hover-class="round-hover" hover-stay-time="80">
+          <image class="round-icon" src="/assets/call/decline.png" mode="aspectFit" />
+        </view>
+      </view>
+    </block>
+  </view>
+</view>

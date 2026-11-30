@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "颜色匹配",
+  "navigationBarBackgroundColor": "#FAF8F2",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#FAF8F2",
+  "disableScroll": true,
+  "usingComponents": {
+    "favorite-button": "/components/favorite-button/favorite-button"
+  }
+}

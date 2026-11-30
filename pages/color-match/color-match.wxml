@@ -1,0 +1,50 @@
+<view class="page">
+  <favorite-button tool-id="color-match" />
+
+  <block wx:if="{{phase === 'play'}}">
+    <text class="round">第 {{index + 1}} / {{total}} 题</text>
+
+    <view class="swatches">
+      <view class="swatch-col">
+        <view class="swatch" style="background: {{targetColor}};"></view>
+        <text class="label">目标</text>
+      </view>
+      <view class="swatch-col">
+        <view class="swatch" style="background: {{yoursColor}};"></view>
+        <text class="label">你的</text>
+      </view>
+    </view>
+
+    <view class="wheel-wrap" style="width: {{wheelSize}}px; height: {{wheelSize}}px;">
+      <canvas type="2d" id="wheel" class="wheel"></canvas>
+      <view class="hole"></view>
+      <view class="rim"></view>
+      <view
+        class="touch"
+        catchtouchstart="onTouchStart"
+        catchtouchmove="onTouchMove"
+        catchtouchend="onTouchEnd"
+        catchtouchcancel="onTouchEnd"
+      ></view>
+    </view>
+
+    <text class="hint" wx:if="{{!locked}}">拖动色环上的手柄，匹配左边的颜色</text>
+    <text class="hint" wx:else>相差 {{diff}}°，{{score}} 分</text>
+  </block>
+
+  <view class="result" wx:else>
+    <text class="average">{{average}}</text>
+    <text class="unit">平均分</text>
+    <view class="stamp"><text class="stamp-text">{{summary}}</text></view>
+    <text class="best" wx:if="{{bestText}}">最好 {{bestText}} 分</text>
+    <view class="rows">
+      <view class="row" wx:for="{{rounds}}" wx:key="n">
+        <text>第 {{item.n}} 题</text>
+        <text>相差 {{item.diff}}°</text>
+        <text class="row-score">{{item.score}} 分</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="action" bindtap="onAction" hover-class="action-hover" hover-stay-time="80">{{actionText}}</view>
+</view>

@@ -1,0 +1,35 @@
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 8rpx 12rpx 12rpx;
+}
+
+.item {
+  width: 25%;
+  padding: 16rpx 8rpx 20rpx;
+  box-sizing: border-box;
+  text-align: center;
+  border-radius: 12rpx;
+}
+
+.item-hover {
+  background: #e0f2fe;
+}
+
+.icon {
+  display: block;
+  width: 56rpx;
+  height: 56rpx;
+  margin: 0 auto 10rpx;
+}
+
+.name {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #000000;
+  font-size: 24rpx;
+  font-weight: 700;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}

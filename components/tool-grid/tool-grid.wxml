@@ -1,0 +1,14 @@
+<view class="grid">
+  <view
+    class="item"
+    wx:for="{{items}}"
+    wx:key="id"
+    data-url="{{item.url}}"
+    bindtap="onTap"
+    hover-class="item-hover"
+    hover-stay-time="70"
+  >
+    <image class="icon" src="/assets/icons/{{item.icon}}.png" mode="aspectFit" />
+    <text class="name">{{item.name}}</text>
+  </view>
+</view>

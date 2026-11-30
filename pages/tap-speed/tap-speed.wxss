@@ -1,0 +1,145 @@
+page {
+  height: 100%;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;
+  background: #faf8f2;
+  padding-bottom: calc(24rpx + constant(safe-area-inset-bottom));
+  padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin: 0 24rpx 24rpx;
+}
+
+.chip,
+.again {
+  box-sizing: border-box;
+  border: 3px solid #000000;
+  border-radius: 12rpx;
+  background: #ffffff;
+  color: #000000;
+  font-weight: 700;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 23.5%;
+  height: 72rpx;
+  box-shadow: 3px 3px 0 #000000;
+  font-size: 26rpx;
+  line-height: 1;
+}
+
+.chip.on,
+.again {
+  background: #febf03;
+}
+
+.chip-hover,
+.again-hover {
+  box-shadow: none;
+  transform: translate(3px, 3px);
+}
+
+.stage {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  margin: 0 24rpx;
+}
+
+.pad {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid #000000;
+  border-radius: 16rpx;
+  background: #ffffff;
+  box-shadow: 6px 6px 0 #000000;
+}
+
+.pad.run {
+  background: #febf03;
+}
+
+.pad-hover {
+  background: #e0f2fe;
+}
+
+.title,
+.count,
+.taps,
+.cps,
+.sub,
+.best {
+  color: #000000;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.title {
+  font-size: 72rpx;
+}
+
+.count {
+  font-size: 200rpx;
+}
+
+.taps {
+  font-size: 160rpx;
+}
+
+.cps {
+  margin-top: 12rpx;
+  font-size: 40rpx;
+}
+
+.sub {
+  margin-top: 16rpx;
+  font-size: 28rpx;
+}
+
+.best {
+  margin-top: 20rpx;
+  font-size: 26rpx;
+}
+
+.stamp {
+  margin-top: 24rpx;
+  padding: 4rpx 14rpx;
+  background: #febf03;
+  border: 2px solid #000000;
+  border-radius: 8rpx;
+}
+
+.stamp-text {
+  color: #000000;
+  font-size: 28rpx;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.again {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 280rpx;
+  height: 88rpx;
+  margin-top: 36rpx;
+  box-shadow: 4px 4px 0 #000000;
+  font-size: 32rpx;
+  line-height: 1;
+}
