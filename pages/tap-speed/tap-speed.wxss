@@ -52,11 +52,30 @@ page {
 }
 
 .stage {
+  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
   min-height: 0;
   margin: 0 24rpx;
+}
+
+.sound-btn {
+  position: absolute;
+  top: 12rpx;
+  right: 12rpx;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80rpx;
+  height: 80rpx;
+}
+
+.sound-icon {
+  width: 48rpx;
+  height: 48rpx;
+  pointer-events: none;
 }
 
 .pad {
@@ -115,6 +134,59 @@ page {
 .best {
   margin-top: 20rpx;
   font-size: 26rpx;
+}
+
+.pad.idle .title {
+  font-size: 80rpx;
+}
+
+.pad.idle .sub {
+  margin-top: 28rpx;
+  color: #222222;
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+.pad.idle .best {
+  margin-top: 48rpx;
+  color: #666666;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.pad.result .taps {
+  font-size: 148rpx;
+  letter-spacing: -2rpx;
+}
+
+.pad.result .cps {
+  margin-top: 8rpx;
+  color: #222222;
+  font-size: 36rpx;
+  font-weight: 700;
+}
+
+.pad.result .stamp {
+  margin-top: 48rpx;
+  padding: 14rpx 28rpx;
+  background: #febf03;
+  border: 3px solid #000000;
+  border-radius: 12rpx;
+  box-shadow: 3px 3px 0 #000000;
+}
+
+.pad.result .stamp-text {
+  color: #000000;
+  font-size: 30rpx;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.pad.result .best {
+  margin-top: 40rpx;
+  color: #666666;
+  font-size: 24rpx;
+  font-weight: 600;
 }
 
 .stamp {
