@@ -119,7 +119,7 @@ Page({
   startAlarm() {
     this.stopAlarm()
     const audio = wx.createInnerAudioContext()
-    audio.src = '/assets/hacker/alarm.wav'
+    audio.src = '/assets/hacker/alarm.mp3'
     audio.loop = true
     audio.obeyMuteSwitch = false
     audio.play()

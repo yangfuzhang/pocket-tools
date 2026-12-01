@@ -2,7 +2,7 @@ const PRESETS = [
   { label: '1分钟', ms: 60 * 1000 },
   { label: '5分钟', ms: 5 * 60 * 1000 },
   { label: '10分钟', ms: 10 * 60 * 1000 },
-  { label: '25分钟', ms: 25 * 60 * 1000 },
+  { label: '30分钟', ms: 30 * 60 * 1000 },
   { label: '1小时', ms: 60 * 60 * 1000 },
   { label: '2小时', ms: 2 * 60 * 60 * 1000 },
   { label: '4小时', ms: 4 * 60 * 60 * 1000 },
@@ -22,7 +22,7 @@ const DIGIT_COLORS = [
   { value: '#FAF8F2' }
 ]
 
-const DEFAULT_MS = 25 * 60 * 1000
+const DEFAULT_MS = 30 * 60 * 1000
 const FLIP_MS = 560
 const DIGIT_COLOR_KEY = 'pocket-tools-countdown-digit-bg'
 const DEFAULT_DIGIT_BG = '#1A1A1A'
@@ -140,6 +140,7 @@ Page({
     running: false,
     finished: false,
     full: false,
+    showExit: false,
     showColorPanel: false,
     digitTopBg: DEFAULT_DIGIT_BG,
     digitBottomBg: '#151515',
@@ -357,8 +358,12 @@ Page({
   },
 
   onStageTap() {
-    if (!this.data.full || !this.data.showColorPanel) return
-    this.setData({ showColorPanel: false })
+    if (!this.data.full) return
+    if (this.data.showExit) {
+      this.setData({ showExit: false, showColorPanel: false })
+      return
+    }
+    this.setData({ showExit: true })
   },
 
   onHoldBar() {},
@@ -376,7 +381,7 @@ Page({
   },
 
   onFull() {
-    this.setData({ full: true, showColorPanel: false })
+    this.setData({ full: true, showExit: false, showColorPanel: false })
     this.paintChrome(true)
     this.setOrientation('landscape')
     this.updateClock(this.data.remaining, false)
@@ -384,7 +389,7 @@ Page({
   },
 
   onExitFull() {
-    this.setData({ full: false, showColorPanel: false })
+    this.setData({ full: false, showExit: false, showColorPanel: false })
     this.paintChrome(false)
     this.setOrientation('portrait')
     this.updateClock(this.data.remaining, false)

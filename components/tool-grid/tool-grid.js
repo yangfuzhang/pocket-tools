@@ -1,4 +1,12 @@
-const ICONS = ['tool', 'clock', 'screen', 'tap', 'hue', 'phone', 'term']
+const ICON_SRC = {
+  tool: '/assets/icons/tool.png',
+  clock: '/assets/icons/clock.png',
+  screen: '/assets/icons/screen.png',
+  tap: '/assets/icons/tap.png',
+  hue: '/assets/icons/hue.png',
+  phone: '/assets/icons/phone.png',
+  term: '/assets/icons/term.png'
+}
 
 Component({
   properties: {
@@ -30,7 +38,7 @@ Component({
         id: tool.id,
         name: tool.name,
         url: tool.url,
-        icon: ICONS.indexOf(tool.icon) >= 0 ? tool.icon : 'tool'
+        iconSrc: ICON_SRC[tool.icon] || ICON_SRC.tool
       }))
       this.setData({ items })
     },

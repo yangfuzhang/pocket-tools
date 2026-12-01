@@ -182,7 +182,7 @@ Page({
   startRing() {
     this.stopRing()
     const audio = wx.createInnerAudioContext()
-    audio.src = '/assets/call/ring.wav'
+    audio.src = '/assets/call/ring.mp3'
     audio.loop = true
     audio.obeyMuteSwitch = false
     audio.play()
