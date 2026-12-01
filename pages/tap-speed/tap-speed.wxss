@@ -91,7 +91,88 @@ page {
 }
 
 .pad.run {
+  position: relative;
+  overflow: hidden;
   background: #febf03;
+}
+
+.pulse {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #febf03;
+  pointer-events: none;
+  transform-origin: center;
+  transition: transform 60ms linear;
+}
+
+.pad.run.down .pulse {
+  transform: scale(0.985);
+}
+
+.ripple {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  z-index: 2;
+  width: 180rpx;
+  height: 180rpx;
+  border: 4px solid rgba(0, 0, 0, 0.55);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.ripple.fx-a {
+  animation: ripple-a 260ms ease-out 0s 1 normal none;
+}
+
+.ripple.fx-b {
+  animation: ripple-b 260ms ease-out 0s 1 normal none;
+}
+
+@keyframes ripple-a {
+  0% {
+    opacity: 0.7;
+    transform: translate(-50%, -50%) scale(0.45);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.6);
+  }
+}
+
+@keyframes ripple-b {
+  0% {
+    opacity: 0.7;
+    transform: translate(-50%, -50%) scale(0.45);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.6);
+  }
+}
+
+.ghost {
+  position: relative;
+  z-index: 3;
+  margin-top: 28rpx;
+  padding: 10rpx 18rpx;
+  border: 3px solid #000000;
+  border-radius: 10rpx;
+  background: #ffffff;
+  color: #000000;
+  font-size: 28rpx;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .pad-hover {
@@ -118,6 +199,8 @@ page {
 }
 
 .taps {
+  position: relative;
+  z-index: 3;
   font-size: 160rpx;
 }
 
@@ -127,6 +210,8 @@ page {
 }
 
 .sub {
+  position: relative;
+  z-index: 3;
   margin-top: 16rpx;
   font-size: 28rpx;
 }
@@ -167,7 +252,7 @@ page {
 }
 
 .pad.result .stamp {
-  margin-top: 48rpx;
+  margin-top: 28rpx;
   padding: 14rpx 28rpx;
   background: #febf03;
   border: 3px solid #000000;
@@ -183,10 +268,78 @@ page {
 }
 
 .pad.result .best {
-  margin-top: 40rpx;
+  margin-top: 16rpx;
   color: #666666;
   font-size: 24rpx;
   font-weight: 600;
+}
+
+.seal-board {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 20rpx;
+  padding: 4rpx 20rpx 0;
+  box-sizing: border-box;
+}
+
+.seal {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 48%;
+  min-height: 72rpx;
+  margin-bottom: 12rpx;
+  padding: 8rpx 8rpx;
+  border-radius: 12rpx;
+  border: 3px solid #cfcfcf;
+  background: #efeee8;
+}
+
+.seal.on {
+  border-color: #000000;
+  background: #febf03;
+  box-shadow: 3px 3px 0 #000000;
+}
+
+.seal.off {
+  border-color: #cfcfcf;
+  background: #efeee8;
+  box-shadow: none;
+}
+
+.seal-text {
+  color: #000000;
+  font-size: 22rpx;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.seal.off .seal-text {
+  color: #8d8d8d;
+}
+
+.seal-new {
+  margin-top: 6rpx;
+  padding: 2rpx 10rpx;
+  border-radius: 999rpx;
+  background: #ff3b30;
+  color: #ffffff;
+  font-size: 18rpx;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.pad.result .ghost-note {
+  margin-top: 16rpx;
+  color: #000000;
+  font-size: 26rpx;
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 .stamp {

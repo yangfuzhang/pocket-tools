@@ -32,19 +32,37 @@
 
     <view
       wx:elif="{{phase === 'run'}}"
-      class="pad run"
+      class="pad run{{pressing ? ' down' : ''}}"
       catchtouchstart="onPointerDown"
       catchtouchend="onPointerUp"
       catchtouchcancel="onPointerCancel"
     >
-      <text class="taps">{{taps}}</text>
-      <text class="sub">剩余 {{remainText}} 秒</text>
+      <view class="pulse">
+        <view
+          class="ripple{{fx === 'a' ? ' fx-a' : ''}}{{fx === 'b' ? ' fx-b' : ''}}"
+          style="left: {{rippleX}}px; top: {{rippleY}}px;"
+        ></view>
+        <text class="taps">{{taps}}</text>
+        <text class="sub">剩余 {{remainText}} 秒</text>
+        <text class="ghost" wx:if="{{ghostOn}}">最好成绩 {{ghostTarget}} 次</text>
+      </view>
     </view>
 
     <view wx:else class="pad result">
       <text class="taps">{{taps}}</text>
       <text class="cps">{{cpsText}} 次/秒</text>
       <view class="stamp"><text class="stamp-text">{{rank}}</text></view>
+      <view class="seal-board">
+        <view
+          wx:for="{{stamps}}"
+          wx:key="text"
+          class="seal {{item.unlocked ? 'on' : 'off'}}"
+        >
+          <text class="seal-text">{{item.text}}</text>
+          <text class="seal-new" wx:if="{{item.fresh}}">新</text>
+        </view>
+      </view>
+      <text class="ghost-note" wx:if="{{ghostNote}}">{{ghostNote}}</text>
       <text class="best" wx:if="{{bestText}}">最好 {{bestText}} 次/秒</text>
     </view>
 
