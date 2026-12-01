@@ -134,11 +134,11 @@ page {
 
 .again {
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: center;
-  width: 280rpx;
   height: 88rpx;
-  margin-top: 36rpx;
+  margin: 24rpx 24rpx 0;
   box-shadow: 4px 4px 0 #000000;
   font-size: 32rpx;
   line-height: 1;

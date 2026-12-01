@@ -46,7 +46,14 @@
       <text class="cps">{{cpsText}} 次/秒</text>
       <view class="stamp"><text class="stamp-text">{{rank}}</text></view>
       <text class="best" wx:if="{{bestText}}">最好 {{bestText}} 次/秒</text>
-      <view class="again" bindtap="onStart" hover-class="again-hover" hover-stay-time="80">再来一次</view>
     </view>
   </view>
+
+  <view
+    class="again"
+    wx:if="{{phase === 'done'}}"
+    bindtap="onStart"
+    hover-class="again-hover"
+    hover-stay-time="80"
+  >再来一次</view>
 </view>
