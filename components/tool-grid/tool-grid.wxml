@@ -8,7 +8,7 @@
     hover-class="item-hover"
     hover-stay-time="70"
   >
-    <image class="icon" src="/assets/icons/{{item.icon}}.png" mode="aspectFit" />
+    <image class="icon" src="{{item.iconSrc}}" mode="aspectFit" />
     <text class="name">{{item.name}}</text>
   </view>
 </view>

@@ -16,7 +16,7 @@
   <view class="stage">
     <view
       wx:if="{{phase === 'idle'}}"
-      class="pad"
+      class="pad idle"
       bindtap="onStart"
       hover-class="pad-hover"
       hover-stay-time="80"
@@ -41,12 +41,27 @@
       <text class="sub">剩余 {{remainText}} 秒</text>
     </view>
 
-    <view wx:else class="pad">
+    <view wx:else class="pad result">
       <text class="taps">{{taps}}</text>
       <text class="cps">{{cpsText}} 次/秒</text>
       <view class="stamp"><text class="stamp-text">{{rank}}</text></view>
       <text class="best" wx:if="{{bestText}}">最好 {{bestText}} 次/秒</text>
-      <view class="again" bindtap="onStart" hover-class="again-hover" hover-stay-time="80">再来一次</view>
+    </view>
+
+    <view class="sound-btn" catchtouchstart="onToggleSound">
+      <image
+        class="sound-icon"
+        src="{{soundOn ? '/assets/tap/sound-on.png' : '/assets/tap/sound-off.png'}}"
+        mode="aspectFit"
+      />
     </view>
   </view>
+
+  <view
+    class="again"
+    wx:if="{{phase === 'done'}}"
+    bindtap="onStart"
+    hover-class="again-hover"
+    hover-stay-time="80"
+  >再来一次</view>
 </view>

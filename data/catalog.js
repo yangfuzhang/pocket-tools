@@ -14,7 +14,7 @@ const catalog = [
     id: 'leisure',
     name: '休闲工具',
     tools: [
-      { id: 'incoming-call', name: '来电显示', url: '/pages/incoming-call/incoming-call', icon: 'phone' },
+      { id: 'incoming-call', name: '模拟来电', url: '/pages/incoming-call/incoming-call', icon: 'phone' },
       { id: 'tap-speed', name: '测手速', url: '/pages/tap-speed/tap-speed', icon: 'tap' },
       { id: 'color-match', name: '颜色匹配', url: '/pages/color-match/color-match', icon: 'hue' },
       { id: 'hacker-screen', name: '黑客屏幕', url: '/pages/hacker-screen/hacker-screen', icon: 'term' }

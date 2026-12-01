@@ -6,6 +6,9 @@ const DURATIONS = [
 ]
 
 const BEST_KEY = 'pocket-tools-tap-best'
+const SOUND_KEY = 'pocket-tools-tap-sound'
+const CLICK_SRC = '/assets/tap/click.mp3'
+const CLICK_POOL = 4
 const DEFAULT_SEC = 10
 
 function readBests() {
@@ -27,11 +30,12 @@ function bestTextOf(sec) {
 }
 
 function rankOf(cps) {
-  if (cps >= 11) return '非常快'
-  if (cps >= 9) return '手速很好'
-  if (cps >= 7) return '很快'
-  if (cps >= 5) return '还行'
-  return '再快点'
+  if (cps >= 12) return '检测到非人类'
+  if (cps >= 10) return '建议去电竞队报到'
+  if (cps >= 8) return '办公室第一快'
+  if (cps >= 6) return '手比嘴快'
+  if (cps >= 4) return '正常人类的极限'
+  return '手和脑子在开会'
 }
 
 function touchKey(touch) {
@@ -72,13 +76,26 @@ Page({
     remainText: DEFAULT_SEC.toFixed(1),
     cpsText: '0.0',
     rank: '',
-    bestText: ''
+    bestText: '',
+    soundOn: true
   },
 
   onLoad() {
     this.taps = 0
     this.resetPointers()
-    this.setData({ bestText: bestTextOf(DEFAULT_SEC) })
+    this.clickPool = []
+    this.clickIndex = 0
+    let soundOn = true
+    try {
+      const saved = wx.getStorageSync(SOUND_KEY)
+      if (saved === false || saved === true) soundOn = saved
+    } catch (err) {}
+    this.soundEnabled = soundOn
+    this.setData({
+      bestText: bestTextOf(DEFAULT_SEC),
+      soundOn
+    })
+    if (soundOn) this.ensureClickPool()
   },
 
   onHide() {
@@ -87,7 +104,57 @@ Page({
 
   onUnload() {
     this.clearTimers()
+    this.destroyClickPool()
     wx.setKeepScreenOn({ keepScreenOn: false })
+  },
+
+  ensureClickPool() {
+    if (this.clickPool && this.clickPool.length) return
+    this.clickPool = []
+    for (let i = 0; i < CLICK_POOL; i++) {
+      const audio = wx.createInnerAudioContext()
+      audio.src = CLICK_SRC
+      audio.obeyMuteSwitch = false
+      this.clickPool.push(audio)
+    }
+    this.clickIndex = 0
+  },
+
+  destroyClickPool() {
+    if (!this.clickPool) return
+    for (let i = 0; i < this.clickPool.length; i++) {
+      this.clickPool[i].stop()
+      this.clickPool[i].destroy()
+    }
+    this.clickPool = []
+  },
+
+  playClick() {
+    if (!this.soundEnabled) return
+    this.ensureClickPool()
+    if (!this.clickPool.length) return
+    const audio = this.clickPool[this.clickIndex]
+    this.clickIndex = (this.clickIndex + 1) % this.clickPool.length
+    try {
+      audio.stop()
+      audio.seek(0)
+      audio.play()
+    } catch (err) {}
+  },
+
+  onToggleSound() {
+    const soundOn = !this.soundEnabled
+    this.soundEnabled = soundOn
+    this.setData({ soundOn })
+    try {
+      wx.setStorageSync(SOUND_KEY, soundOn)
+    } catch (err) {}
+    if (soundOn) {
+      this.ensureClickPool()
+      this.playClick()
+    } else {
+      this.destroyClickPool()
+    }
   },
 
   clearTimers() {
@@ -205,6 +272,7 @@ Page({
     }
     this.taps += 1
     this.setData({ taps: this.taps })
+    this.playClick()
   },
 
   onPointerCancel(event) {

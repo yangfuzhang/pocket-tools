@@ -2,7 +2,7 @@
   <block wx:if="{{!calling}}">
     <view class="nav" style="padding-top: {{statusBarHeight}}px; height: {{navBarHeight}}px;">
       <view class="back" bindtap="onBack">返回</view>
-      <text class="nav-title">来电显示</text>
+      <text class="nav-title">模拟来电</text>
     </view>
     <favorite-button tool-id="incoming-call" />
 
