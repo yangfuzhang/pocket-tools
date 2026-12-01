@@ -2,30 +2,56 @@ const PRESETS = [
   { label: '1分钟', ms: 60 * 1000 },
   { label: '5分钟', ms: 5 * 60 * 1000 },
   { label: '10分钟', ms: 10 * 60 * 1000 },
-  { label: '25分钟', ms: 25 * 60 * 1000 },
+  { label: '30分钟', ms: 30 * 60 * 1000 },
   { label: '1小时', ms: 60 * 60 * 1000 },
   { label: '2小时', ms: 2 * 60 * 60 * 1000 },
   { label: '4小时', ms: 4 * 60 * 60 * 1000 },
   { label: '8小时', ms: 8 * 60 * 60 * 1000 }
 ]
 
-const DIGIT_COLORS = [
-  { value: '#1A1A1A' },
-  { value: '#111111' },
-  { value: '#2C2C2E' },
-  { value: '#1B3A4B' },
-  { value: '#1F3D2B' },
-  { value: '#3B1F2B' },
-  { value: '#3D2B1F' },
-  { value: '#1F2A44' },
-  { value: '#FFFFFF' },
-  { value: '#FAF8F2' }
+const THEMES = [
+  { id: 'ink', name: '墨色', bg: '#1A1A1A', fg: '#FAF8F2' },
+  { id: 'cream', name: '奶油', bg: '#FAF8F2', fg: '#1A1A1A' },
+  { id: 'amber', name: '黄标', bg: '#FEBF03', fg: '#1A1A1A' },
+  { id: 'paper', name: '纸白', bg: '#FFFFFF', fg: '#1A1A1A' },
+  { id: 'navy', name: '深蓝', bg: '#1B3A4B', fg: '#FAF8F2' },
+  { id: 'pine', name: '松绿', bg: '#1F3D2B', fg: '#FAF8F2' }
 ]
 
-const DEFAULT_MS = 25 * 60 * 1000
+const BG_COLORS = [
+  '#1A1A1A',
+  '#1F2A44',
+  '#1B3A4B',
+  '#1F3D2B',
+  '#3D2B1F',
+  '#FFFFFF',
+  '#FAF8F2',
+  '#FEBF03'
+]
+
+const FG_COLORS = [
+  '#1A1A1A',
+  '#1F2A44',
+  '#3D2B1F',
+  '#FAF8F2',
+  '#FFFFFF',
+  '#FEBF03'
+]
+
+const FG_FOR_LIGHT_BG = ['#1A1A1A', '#1F2A44', '#3D2B1F', '#FAF8F2', '#FFFFFF', '#FEBF03']
+const FG_FOR_DARK_BG = ['#FAF8F2', '#FFFFFF', '#FEBF03', '#1A1A1A', '#1F2A44', '#3D2B1F']
+const BG_FOR_DARK_FG = ['#FAF8F2', '#FFFFFF', '#FEBF03', '#1A1A1A', '#1F2A44', '#1B3A4B', '#1F3D2B', '#3D2B1F']
+const BG_FOR_LIGHT_FG = ['#1A1A1A', '#1F2A44', '#1B3A4B', '#1F3D2B', '#3D2B1F', '#FFFFFF', '#FAF8F2', '#FEBF03']
+
+const DEFAULT_MS = 30 * 60 * 1000
 const FLIP_MS = 560
-const DIGIT_COLOR_KEY = 'pocket-tools-countdown-digit-bg'
-const DEFAULT_DIGIT_BG = '#1A1A1A'
+const THEME_KEY = 'pocket-tools-countdown-theme'
+const LEGACY_COLOR_KEY = 'pocket-tools-countdown-digit-bg'
+const DEFAULT_BG = '#1A1A1A'
+const DEFAULT_FG = '#FAF8F2'
+const MIN_CONTRAST = 4.5
+const PAGE_BG = '#FAF8F2'
+const FULL_BG = '#FFFFFF'
 
 function range(length) {
   const list = []
@@ -112,24 +138,151 @@ function toHex(r, g, b) {
   return '#' + part(r) + part(g) + part(b)
 }
 
-function isLight(hex) {
-  const { r, g, b } = parseHex(hex)
-  return (r * 299 + g * 587 + b * 114) / 1000 > 150
+function normalize(hex) {
+  if (typeof hex !== 'string') return ''
+  let value = hex.trim().toUpperCase()
+  if (!value) return ''
+  if (value.charAt(0) !== '#') value = '#' + value
+  if (/^#[0-9A-F]{3}$/.test(value)) {
+    value = '#' + value.charAt(1) + value.charAt(1) + value.charAt(2) + value.charAt(2) + value.charAt(3) + value.charAt(3)
+  }
+  if (!/^#[0-9A-F]{6}$/.test(value)) return ''
+  return value
 }
 
-function digitTheme(hex) {
+function channel(c) {
+  const s = c / 255
+  return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4)
+}
+
+function luminance(hex) {
   const { r, g, b } = parseHex(hex)
-  return {
-    digitTopBg: hex.toUpperCase(),
-    digitBottomBg: toHex(r * 0.82, g * 0.82, b * 0.82),
-    digitFg: isLight(hex) ? '#1A1A1A' : '#FAF8F2'
+  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
+}
+
+function contrast(a, b) {
+  const left = luminance(a)
+  const right = luminance(b)
+  const lighter = left > right ? left : right
+  const darker = left > right ? right : left
+  return (lighter + 0.05) / (darker + 0.05)
+}
+
+function bottomOf(hex) {
+  const { r, g, b } = parseHex(hex)
+  return toHex(r * 0.82, g * 0.82, b * 0.82)
+}
+
+function readable(fg, bg) {
+  if (!fg || !bg) return false
+  return contrast(fg, bg) >= MIN_CONTRAST && contrast(fg, bottomOf(bg)) >= MIN_CONTRAST
+}
+
+function hingeOf(fg) {
+  const { r, g, b } = parseHex(fg)
+  return 'rgba(' + r + ',' + g + ',' + b + ',0.72)'
+}
+
+function inkOn(bg) {
+  if (contrast('#1A1A1A', bg) >= MIN_CONTRAST) return '#1A1A1A'
+  return '#FAF8F2'
+}
+
+function pairFg(bg) {
+  const order = luminance(bg) >= 0.4 ? FG_FOR_LIGHT_BG : FG_FOR_DARK_BG
+  for (let i = 0; i < order.length; i++) {
+    if (readable(order[i], bg)) return order[i]
   }
+  let pick = FG_COLORS[0]
+  let score = -1
+  for (let i = 0; i < FG_COLORS.length; i++) {
+    const ratio = Math.min(contrast(FG_COLORS[i], bg), contrast(FG_COLORS[i], bottomOf(bg)))
+    if (ratio > score) {
+      score = ratio
+      pick = FG_COLORS[i]
+    }
+  }
+  return pick
+}
+
+function pairBg(fg) {
+  const order = luminance(fg) >= 0.4 ? BG_FOR_LIGHT_FG : BG_FOR_DARK_FG
+  for (let i = 0; i < order.length; i++) {
+    if (readable(fg, order[i])) return order[i]
+  }
+  let pick = BG_COLORS[0]
+  let score = -1
+  for (let i = 0; i < BG_COLORS.length; i++) {
+    const ratio = Math.min(contrast(fg, BG_COLORS[i]), contrast(fg, bottomOf(BG_COLORS[i])))
+    if (ratio > score) {
+      score = ratio
+      pick = BG_COLORS[i]
+    }
+  }
+  return pick
+}
+
+function buildTheme(bg, fg) {
+  const { r, g, b } = parseHex(bg)
+  let activeTheme = ''
+  for (let i = 0; i < THEMES.length; i++) {
+    if (THEMES[i].bg === bg && THEMES[i].fg === fg) {
+      activeTheme = THEMES[i].id
+      break
+    }
+  }
+  return {
+    digitTopBg: bg,
+    digitBottomBg: toHex(r * 0.82, g * 0.82, b * 0.82),
+    digitFg: fg,
+    activeTheme,
+    hingeColor: hingeOf(fg),
+    stageInk: inkOn(FULL_BG),
+    pageInk: inkOn(PAGE_BG)
+  }
+}
+
+function resolveTheme(bg, fg) {
+  const top = normalize(bg) || DEFAULT_BG
+  const ink = normalize(fg)
+  if (ink && readable(ink, top)) return buildTheme(top, ink)
+  return buildTheme(top, pairFg(top))
+}
+
+function readSavedTheme() {
+  const saved = wx.getStorageSync(THEME_KEY)
+  if (saved && typeof saved === 'object' && saved.bg) {
+    return { bg: saved.bg, fg: saved.fg || '' }
+  }
+  const legacy = wx.getStorageSync(LEGACY_COLOR_KEY)
+  if (typeof legacy === 'string' && legacy) return { bg: legacy, fg: '' }
+  return null
+}
+
+function textChoices() {
+  const list = []
+  for (let i = 0; i < FG_COLORS.length; i++) {
+    const value = FG_COLORS[i]
+    list.push({
+      value,
+      plate: readable(value, PAGE_BG) ? PAGE_BG : DEFAULT_BG
+    })
+  }
+  return list
+}
+
+function bgChoices() {
+  const list = []
+  for (let i = 0; i < BG_COLORS.length; i++) list.push({ value: BG_COLORS[i] })
+  return list
 }
 
 Page({
   data: {
     presets: PRESETS,
-    digitColors: DIGIT_COLORS,
+    themes: THEMES,
+    bgColors: bgChoices(),
+    fgColors: textChoices(),
     pickerRange: [range(24), range(60), range(60)],
     pickerValue: pickerValueOf(DEFAULT_MS),
     duration: DEFAULT_MS,
@@ -140,10 +293,15 @@ Page({
     running: false,
     finished: false,
     full: false,
-    showColorPanel: false,
-    digitTopBg: DEFAULT_DIGIT_BG,
+    showExit: false,
+    showThemePanel: false,
+    digitTopBg: DEFAULT_BG,
     digitBottomBg: '#151515',
-    digitFg: '#FAF8F2',
+    digitFg: DEFAULT_FG,
+    activeTheme: 'ink',
+    hingeColor: 'rgba(250,248,242,0.72)',
+    stageInk: '#1A1A1A',
+    pageInk: '#1A1A1A',
     customOn: false,
     customLabel: clockLabel(DEFAULT_MS),
     actionText: '开始',
@@ -159,9 +317,10 @@ Page({
     let navBarHeight = (menu.top - statusBarHeight) * 2 + menu.height
     if (!navBarHeight || navBarHeight < 32) navBarHeight = 44
     this.shownSecond = secondsOf(DEFAULT_MS)
-    const saved = wx.getStorageSync(DIGIT_COLOR_KEY)
-    const theme = digitTheme(saved || DEFAULT_DIGIT_BG)
+    const saved = readSavedTheme()
+    const theme = saved ? resolveTheme(saved.bg, saved.fg) : resolveTheme(DEFAULT_BG, DEFAULT_FG)
     this.setData(Object.assign({ statusBarHeight, navBarHeight }, theme))
+    this.persistTheme(theme)
     this.updateClock(DEFAULT_MS, false)
   },
 
@@ -344,9 +503,10 @@ Page({
   },
 
   paintChrome(full) {
-    const background = full ? '#FFFFFF' : '#FAF8F2'
+    const background = full ? FULL_BG : PAGE_BG
+    const ink = inkOn(background)
     wx.setNavigationBarColor({
-      frontColor: '#000000',
+      frontColor: ink === '#1A1A1A' ? '#000000' : '#ffffff',
       backgroundColor: background
     })
     wx.setBackgroundColor({
@@ -356,27 +516,62 @@ Page({
     })
   },
 
+  persistTheme(theme) {
+    const next = {
+      bg: theme.digitTopBg,
+      fg: theme.digitFg
+    }
+    const stored = wx.getStorageSync(THEME_KEY)
+    if (stored && stored.bg === next.bg && stored.fg === next.fg) return
+    wx.setStorageSync(THEME_KEY, next)
+  },
+
+  applyTheme(bg, fg) {
+    const theme = resolveTheme(bg, fg)
+    this.setData(theme)
+    this.persistTheme(theme)
+  },
+
   onStageTap() {
-    if (!this.data.full || !this.data.showColorPanel) return
-    this.setData({ showColorPanel: false })
+    if (!this.data.full) return
+    if (this.data.showExit) {
+      this.setData({ showExit: false, showThemePanel: false })
+      return
+    }
+    this.setData({ showExit: true })
   },
 
   onHoldBar() {},
 
-  onToggleColorPanel() {
-    this.setData({ showColorPanel: !this.data.showColorPanel })
+  onToggleTheme() {
+    this.setData({ showThemePanel: !this.data.showThemePanel })
   },
 
-  onPickDigitColor(event) {
-    const value = event.currentTarget.dataset.value
-    if (!value || value === this.data.digitTopBg) return
-    const theme = digitTheme(value)
-    this.setData(theme)
-    wx.setStorageSync(DIGIT_COLOR_KEY, theme.digitTopBg)
+  onPickTheme(event) {
+    const id = event.currentTarget.dataset.id
+    for (let i = 0; i < THEMES.length; i++) {
+      if (THEMES[i].id !== id) continue
+      this.applyTheme(THEMES[i].bg, THEMES[i].fg)
+      return
+    }
+  },
+
+  onPickBg(event) {
+    const bg = normalize(event.currentTarget.dataset.value)
+    if (!bg) return
+    const fg = readable(this.data.digitFg, bg) ? this.data.digitFg : ''
+    this.applyTheme(bg, fg)
+  },
+
+  onPickFg(event) {
+    const fg = normalize(event.currentTarget.dataset.value)
+    if (!fg) return
+    const bg = readable(fg, this.data.digitTopBg) ? this.data.digitTopBg : pairBg(fg)
+    this.applyTheme(bg, fg)
   },
 
   onFull() {
-    this.setData({ full: true, showColorPanel: false })
+    this.setData({ full: true, showExit: false, showThemePanel: false })
     this.paintChrome(true)
     this.setOrientation('landscape')
     this.updateClock(this.data.remaining, false)
@@ -384,7 +579,7 @@ Page({
   },
 
   onExitFull() {
-    this.setData({ full: false, showColorPanel: false })
+    this.setData({ full: false, showExit: false, showThemePanel: false })
     this.paintChrome(false)
     this.setOrientation('portrait')
     this.updateClock(this.data.remaining, false)
