@@ -12,12 +12,20 @@
       <block wx:for="{{groups}}" wx:for-item="group" wx:for-index="groupIndex" wx:key="key">
         <text class="colon" wx:if="{{groupIndex > 0}}">:</text>
         <view class="unit" wx:for="{{group.digits}}" wx:for-item="digit" wx:key="key">
-          <view class="half top"><text class="num">{{digit.curr}}</text></view>
-          <view class="half bottom"><text class="num">{{digit.flip ? digit.prev : digit.curr}}</text></view>
+          <view class="half top" style="background: {{digitTopBg}};">
+            <text class="num" style="color: {{digitFg}};">{{digit.curr}}</text>
+          </view>
+          <view class="half bottom" style="background: {{digitBottomBg}};">
+            <text class="num" style="color: {{digitFg}};">{{digit.flip ? digit.prev : digit.curr}}</text>
+          </view>
           <view class="hinge"></view>
           <block wx:if="{{digit.flip}}">
-            <view class="flap top-flap"><text class="num">{{digit.prev}}</text></view>
-            <view class="flap bottom-flap"><text class="num">{{digit.curr}}</text></view>
+            <view class="flap top-flap" style="background: {{digitTopBg}};">
+              <text class="num" style="color: {{digitFg}};">{{digit.prev}}</text>
+            </view>
+            <view class="flap bottom-flap" style="background: {{digitBottomBg}};">
+              <text class="num" style="color: {{digitFg}};">{{digit.curr}}</text>
+            </view>
           </block>
         </view>
       </block>
@@ -64,9 +72,28 @@
     </view>
   </block>
 
-  <view class="full-bar" wx:if="{{full && showExit}}">
-    <view class="icon-hit" catchtap="onExitFull">
-      <image class="fs-img" src="/assets/icons/shrink.png" mode="aspectFit" />
+  <view class="full-bar" wx:if="{{full}}" catchtap="onHoldBar">
+    <view class="color-panel" wx:if="{{showColorPanel}}">
+      <text class="color-title">翻页背景色</text>
+      <view class="swatches">
+        <view
+          class="swatch-wrap"
+          wx:for="{{digitColors}}"
+          wx:key="value"
+          data-value="{{item.value}}"
+          catchtap="onPickDigitColor"
+        >
+          <view class="swatch {{digitTopBg === item.value ? 'on' : ''}}" style="background: {{item.value}};"></view>
+        </view>
+      </view>
+    </view>
+    <view class="full-actions">
+      <view class="icon-hit" catchtap="onToggleColorPanel">
+        <image class="fs-img" src="/assets/icons/hue.png" mode="aspectFit" />
+      </view>
+      <view class="icon-hit" catchtap="onExitFull">
+        <image class="fs-img" src="/assets/icons/shrink.png" mode="aspectFit" />
+      </view>
     </view>
   </view>
 </view>

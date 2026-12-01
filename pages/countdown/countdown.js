@@ -9,8 +9,23 @@ const PRESETS = [
   { label: '8小时', ms: 8 * 60 * 60 * 1000 }
 ]
 
+const DIGIT_COLORS = [
+  { value: '#1A1A1A' },
+  { value: '#111111' },
+  { value: '#2C2C2E' },
+  { value: '#1B3A4B' },
+  { value: '#1F3D2B' },
+  { value: '#3B1F2B' },
+  { value: '#3D2B1F' },
+  { value: '#1F2A44' },
+  { value: '#FFFFFF' },
+  { value: '#FAF8F2' }
+]
+
 const DEFAULT_MS = 25 * 60 * 1000
 const FLIP_MS = 560
+const DIGIT_COLOR_KEY = 'pocket-tools-countdown-digit-bg'
+const DEFAULT_DIGIT_BG = '#1A1A1A'
 
 function range(length) {
   const list = []
@@ -76,9 +91,45 @@ function settle(list) {
   }))
 }
 
+function parseHex(hex) {
+  const value = hex.replace('#', '')
+  const full = value.length === 3
+    ? value.split('').map((ch) => ch + ch).join('')
+    : value
+  const num = parseInt(full, 16)
+  return {
+    r: (num >> 16) & 255,
+    g: (num >> 8) & 255,
+    b: num & 255
+  }
+}
+
+function toHex(r, g, b) {
+  const part = (n) => {
+    const text = Math.max(0, Math.min(255, Math.round(n))).toString(16)
+    return text.length === 1 ? '0' + text : text
+  }
+  return '#' + part(r) + part(g) + part(b)
+}
+
+function isLight(hex) {
+  const { r, g, b } = parseHex(hex)
+  return (r * 299 + g * 587 + b * 114) / 1000 > 150
+}
+
+function digitTheme(hex) {
+  const { r, g, b } = parseHex(hex)
+  return {
+    digitTopBg: hex.toUpperCase(),
+    digitBottomBg: toHex(r * 0.82, g * 0.82, b * 0.82),
+    digitFg: isLight(hex) ? '#1A1A1A' : '#FAF8F2'
+  }
+}
+
 Page({
   data: {
     presets: PRESETS,
+    digitColors: DIGIT_COLORS,
     pickerRange: [range(24), range(60), range(60)],
     pickerValue: pickerValueOf(DEFAULT_MS),
     duration: DEFAULT_MS,
@@ -89,7 +140,10 @@ Page({
     running: false,
     finished: false,
     full: false,
-    showExit: false,
+    showColorPanel: false,
+    digitTopBg: DEFAULT_DIGIT_BG,
+    digitBottomBg: '#151515',
+    digitFg: '#FAF8F2',
     customOn: false,
     customLabel: clockLabel(DEFAULT_MS),
     actionText: '开始',
@@ -105,7 +159,9 @@ Page({
     let navBarHeight = (menu.top - statusBarHeight) * 2 + menu.height
     if (!navBarHeight || navBarHeight < 32) navBarHeight = 44
     this.shownSecond = secondsOf(DEFAULT_MS)
-    this.setData({ statusBarHeight, navBarHeight })
+    const saved = wx.getStorageSync(DIGIT_COLOR_KEY)
+    const theme = digitTheme(saved || DEFAULT_DIGIT_BG)
+    this.setData(Object.assign({ statusBarHeight, navBarHeight }, theme))
     this.updateClock(DEFAULT_MS, false)
   },
 
@@ -301,12 +357,26 @@ Page({
   },
 
   onStageTap() {
-    if (!this.data.full) return
-    this.setData({ showExit: !this.data.showExit })
+    if (!this.data.full || !this.data.showColorPanel) return
+    this.setData({ showColorPanel: false })
+  },
+
+  onHoldBar() {},
+
+  onToggleColorPanel() {
+    this.setData({ showColorPanel: !this.data.showColorPanel })
+  },
+
+  onPickDigitColor(event) {
+    const value = event.currentTarget.dataset.value
+    if (!value || value === this.data.digitTopBg) return
+    const theme = digitTheme(value)
+    this.setData(theme)
+    wx.setStorageSync(DIGIT_COLOR_KEY, theme.digitTopBg)
   },
 
   onFull() {
-    this.setData({ full: true, showExit: false })
+    this.setData({ full: true, showColorPanel: false })
     this.paintChrome(true)
     this.setOrientation('landscape')
     this.updateClock(this.data.remaining, false)
@@ -314,7 +384,7 @@ Page({
   },
 
   onExitFull() {
-    this.setData({ full: false, showExit: false })
+    this.setData({ full: false, showColorPanel: false })
     this.paintChrome(false)
     this.setOrientation('portrait')
     this.updateClock(this.data.remaining, false)
