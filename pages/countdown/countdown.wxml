@@ -74,49 +74,18 @@
 
   <view class="full-bar" wx:if="{{full && showExit}}" catchtap="onHoldBar">
     <view class="theme-panel" wx:if="{{showThemePanel}}" catchtap="onHoldBar">
-      <view class="theme-head">
-        <text class="theme-title">主题</text>
-        <view class="theme-live" style="background: {{digitTopBg}}; color: {{digitFg}}; border-color: {{digitFg}};">8</view>
-      </view>
+      <text class="theme-title">主题</text>
       <view class="theme-presets">
         <view
           class="theme-chip {{activeTheme === item.id ? 'on' : ''}}"
           wx:for="{{themes}}"
           wx:key="id"
           data-id="{{item.id}}"
-          style="background: {{item.bg}}; color: {{item.fg}}; border-color: {{item.fg}};"
+          style="background: {{item.bg}}; color: {{item.fg}};"
           catchtap="onPickTheme"
           hover-class="theme-chip-hover"
           hover-stay-time="70"
-        >{{item.name}}</view>
-      </view>
-      <view class="tune-row">
-        <text class="theme-label">背景</text>
-        <view class="swatches">
-          <view
-            class="swatch-wrap"
-            wx:for="{{bgColors}}"
-            wx:key="value"
-            data-value="{{item.value}}"
-            catchtap="onPickBg"
-          >
-            <view class="swatch {{digitTopBg === item.value ? 'on' : ''}}" style="background: {{item.value}};"></view>
-          </view>
-        </view>
-      </view>
-      <view class="tune-row">
-        <text class="theme-label">文字</text>
-        <view class="swatches">
-          <view
-            class="swatch-wrap"
-            wx:for="{{fgColors}}"
-            wx:key="value"
-            data-value="{{item.value}}"
-            catchtap="onPickFg"
-          >
-            <view class="swatch fg-swatch {{digitFg === item.value ? 'on' : ''}}" style="background: {{item.plate}}; color: {{item.value}};">字</view>
-          </view>
-        </view>
+        >字</view>
       </view>
     </view>
     <view class="full-actions">

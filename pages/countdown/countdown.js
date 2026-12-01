@@ -10,38 +10,15 @@ const PRESETS = [
 ]
 
 const THEMES = [
-  { id: 'ink', name: '墨色', bg: '#1A1A1A', fg: '#FAF8F2' },
-  { id: 'cream', name: '奶油', bg: '#FAF8F2', fg: '#1A1A1A' },
-  { id: 'amber', name: '黄标', bg: '#FEBF03', fg: '#1A1A1A' },
-  { id: 'paper', name: '纸白', bg: '#FFFFFF', fg: '#1A1A1A' },
-  { id: 'navy', name: '深蓝', bg: '#1B3A4B', fg: '#FAF8F2' },
-  { id: 'pine', name: '松绿', bg: '#1F3D2B', fg: '#FAF8F2' }
+  { id: 'ink', bg: '#1A1A1A', fg: '#FAF8F2' },
+  { id: 'navy', bg: '#0B1C2C', fg: '#7EC8FF' },
+  { id: 'crimson', bg: '#1A0A0A', fg: '#FF5A5A' },
+  { id: 'amber', bg: '#1A1400', fg: '#FEBF03' },
+  { id: 'orange', bg: '#FF7A1A', fg: '#1A1A1A' },
+  { id: 'cream', bg: '#FAF8F2', fg: '#1A1A1A' },
+  { id: 'paper', bg: '#FFFFFF', fg: '#1A1A1A' },
+  { id: 'pine', bg: '#1F3D2B', fg: '#FAF8F2' }
 ]
-
-const BG_COLORS = [
-  '#1A1A1A',
-  '#1F2A44',
-  '#1B3A4B',
-  '#1F3D2B',
-  '#3D2B1F',
-  '#FFFFFF',
-  '#FAF8F2',
-  '#FEBF03'
-]
-
-const FG_COLORS = [
-  '#1A1A1A',
-  '#1F2A44',
-  '#3D2B1F',
-  '#FAF8F2',
-  '#FFFFFF',
-  '#FEBF03'
-]
-
-const FG_FOR_LIGHT_BG = ['#1A1A1A', '#1F2A44', '#3D2B1F', '#FAF8F2', '#FFFFFF', '#FEBF03']
-const FG_FOR_DARK_BG = ['#FAF8F2', '#FFFFFF', '#FEBF03', '#1A1A1A', '#1F2A44', '#3D2B1F']
-const BG_FOR_DARK_FG = ['#FAF8F2', '#FFFFFF', '#FEBF03', '#1A1A1A', '#1F2A44', '#1B3A4B', '#1F3D2B', '#3D2B1F']
-const BG_FOR_LIGHT_FG = ['#1A1A1A', '#1F2A44', '#1B3A4B', '#1F3D2B', '#3D2B1F', '#FFFFFF', '#FAF8F2', '#FEBF03']
 
 const DEFAULT_MS = 30 * 60 * 1000
 const FLIP_MS = 560
@@ -189,37 +166,7 @@ function inkOn(bg) {
 }
 
 function pairFg(bg) {
-  const order = luminance(bg) >= 0.4 ? FG_FOR_LIGHT_BG : FG_FOR_DARK_BG
-  for (let i = 0; i < order.length; i++) {
-    if (readable(order[i], bg)) return order[i]
-  }
-  let pick = FG_COLORS[0]
-  let score = -1
-  for (let i = 0; i < FG_COLORS.length; i++) {
-    const ratio = Math.min(contrast(FG_COLORS[i], bg), contrast(FG_COLORS[i], bottomOf(bg)))
-    if (ratio > score) {
-      score = ratio
-      pick = FG_COLORS[i]
-    }
-  }
-  return pick
-}
-
-function pairBg(fg) {
-  const order = luminance(fg) >= 0.4 ? BG_FOR_LIGHT_FG : BG_FOR_DARK_FG
-  for (let i = 0; i < order.length; i++) {
-    if (readable(fg, order[i])) return order[i]
-  }
-  let pick = BG_COLORS[0]
-  let score = -1
-  for (let i = 0; i < BG_COLORS.length; i++) {
-    const ratio = Math.min(contrast(fg, BG_COLORS[i]), contrast(fg, bottomOf(BG_COLORS[i])))
-    if (ratio > score) {
-      score = ratio
-      pick = BG_COLORS[i]
-    }
-  }
-  return pick
+  return luminance(bg) >= 0.4 ? '#1A1A1A' : '#FAF8F2'
 }
 
 function buildTheme(bg, fg) {
@@ -259,30 +206,10 @@ function readSavedTheme() {
   return null
 }
 
-function textChoices() {
-  const list = []
-  for (let i = 0; i < FG_COLORS.length; i++) {
-    const value = FG_COLORS[i]
-    list.push({
-      value,
-      plate: readable(value, PAGE_BG) ? PAGE_BG : DEFAULT_BG
-    })
-  }
-  return list
-}
-
-function bgChoices() {
-  const list = []
-  for (let i = 0; i < BG_COLORS.length; i++) list.push({ value: BG_COLORS[i] })
-  return list
-}
-
 Page({
   data: {
     presets: PRESETS,
     themes: THEMES,
-    bgColors: bgChoices(),
-    fgColors: textChoices(),
     pickerRange: [range(24), range(60), range(60)],
     pickerValue: pickerValueOf(DEFAULT_MS),
     duration: DEFAULT_MS,
@@ -554,20 +481,6 @@ Page({
       this.applyTheme(THEMES[i].bg, THEMES[i].fg)
       return
     }
-  },
-
-  onPickBg(event) {
-    const bg = normalize(event.currentTarget.dataset.value)
-    if (!bg) return
-    const fg = readable(this.data.digitFg, bg) ? this.data.digitFg : ''
-    this.applyTheme(bg, fg)
-  },
-
-  onPickFg(event) {
-    const fg = normalize(event.currentTarget.dataset.value)
-    if (!fg) return
-    const bg = readable(fg, this.data.digitTopBg) ? this.data.digitTopBg : pairBg(fg)
-    this.applyTheme(bg, fg)
   },
 
   onFull() {
