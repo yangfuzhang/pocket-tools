@@ -1,0 +1,204 @@
+<view class="page">
+  <favorite-button wx:if="{{view === 'home'}}" tool-id="pour-line" />
+
+  <view class="home" wx:if="{{view === 'home'}}">
+    <view class="title">倒水挑战</view>
+    <view class="lead">按住倒水，松手即停。让液面在平静之后，正好落在虚线上。</view>
+    <view class="card daily">
+      <view class="cardhead">今日十次</view>
+      <block wx:if="{{played}}">
+        <view class="droplets">
+          <view class="drop" wx:for="{{dailyDrops}}" wx:key="index" style="background: {{item}};"></view>
+        </view>
+        <view class="scorebig">{{dailyTotal}}<text class="of">/1000</text></view>
+        <view class="desc center">连续 {{streak}} 天 · 距离刷新 {{countdown}}</view>
+        <view class="row home-actions">
+          <view class="btn ghost" bindtap="onDaily" hover-class="btn-hover">查看卡片</view>
+          <button class="btn yellow" open-type="share" hover-class="btn-hover">挑战好友</button>
+        </view>
+        <view class="btn retry-home" bindtap="onRetryDaily" hover-class="btn-hover">重新挑战</view>
+      </block>
+      <block wx:else>
+        <view class="desc">十次机会，满分 1000。全网同一套题，每天早上 8 点刷新。</view>
+        <view class="btn" bindtap="onDaily" hover-class="btn-hover">开始今日十次</view>
+      </block>
+    </view>
+    <view class="card">
+      <view class="cardhead-row">
+        <view class="cardhead">无尽模式</view>
+        <view class="best-chip" wx:if="{{endlessBest}}">
+          <text class="best-lbl">最佳</text>
+          <text class="best-n">{{endlessBest}}</text>
+        </view>
+      </view>
+      <view class="desc">一直倒，直到第三次溢出。容器会越来越奇怪。</view>
+      <view class="btn green" bindtap="onEndless" hover-class="btn-hover">开始无尽挑战</view>
+    </view>
+  </view>
+
+  <view class="play" wx:elif="{{view === 'play'}}" bindtouchstart="onDown" bindtouchend="onUp" bindtouchcancel="onUp">
+    <view class="hud hud-endless" wx:if="{{endlessHud}}">
+      <view class="stat">
+        <view class="stat-lbl">分数</view>
+        <view class="stat-val">{{score}}</view>
+      </view>
+      <view class="stat">
+        <view class="stat-lbl">溢出</view>
+        <view class="stat-val">{{spills}}/3</view>
+      </view>
+      <view class="stat">
+        <view class="stat-lbl">次数</view>
+        <view class="stat-val">{{pours}}</view>
+      </view>
+      <view class="mute mute-sq" catchtouchstart="onCatch" catchtap="onMute">
+        <image
+          class="mute-icon"
+          src="{{muted ? '/assets/tap/sound-off.png' : '/assets/tap/sound-on.png'}}"
+          mode="aspectFit"
+        />
+      </view>
+    </view>
+    <view class="hud" wx:else>
+      <view class="hud-left">
+        <view class="badge">
+          <view class="swatch" style="background: {{liqColor}};"></view>
+          <text>{{liqName}}</text>
+        </view>
+        <view class="roundlbl">{{roundlbl}}</view>
+      </view>
+      <view class="hud-right">
+        <view class="score">{{score}}<text class="of">/1000</text></view>
+        <view class="mute" catchtouchstart="onCatch" catchtap="onMute">
+          <image
+            class="mute-icon"
+            src="{{muted ? '/assets/tap/sound-off.png' : '/assets/tap/sound-on.png'}}"
+            mode="aspectFit"
+          />
+        </view>
+      </view>
+    </view>
+    <view class="bottom">
+      <view class="hint">
+        <view><text class="liq">{{hintLead}}</text> · {{hintVessel}}</view>
+        <view wx:if="{{hudPhase === 'ready'}}">{{hintTip}}</view>
+        <view wx:elif="{{hudPhase === 'pouring'}}">正在倒… 松手即停。</view>
+        <view wx:elif="{{hudPhase === 'settling' && foamy}}">等泡沫散尽再结算。</view>
+        <view wx:elif="{{hudPhase === 'settling'}}">等它晃完。</view>
+        <view wx:else>
+          {{errorLabel}} · 拿 {{lastScore}} 分
+        </view>
+      </view>
+      <view class="dots" wx:if="{{!endlessHud}}">
+        <view class="dot {{item.on ? 'done' : ''}} {{item.now ? 'now' : ''}} {{item.spill ? 'spill' : ''}}" wx:for="{{dots}}" wx:key="index"></view>
+      </view>
+    </view>
+    <view class="stage">
+      <canvas
+        type="2d"
+        id="pour"
+        class="pour"
+      ></canvas>
+    </view>
+    <view class="foot-hint">{{hudPhase === 'pouring' ? '松手即停' : '长按任意位置开始'}}</view>
+  </view>
+
+  <view class="overlay" wx:elif="{{view === 'result'}}" catchtap="onHome">
+    <view class="popup" catchtap="onCardTap">
+      <block wx:if="{{showCardBtn}}">
+        <view class="popup-head">
+          <view class="sheet-close" catchtap="onHome">×</view>
+          <view class="sheet-title">{{grade}}</view>
+          <view class="sheet-sub">今天 {{finalScore}} / 1000</view>
+          <view class="sheet-stats">
+            <view class="sheet-stat">
+              <view class="sheet-n">{{finalScore}}</view>
+              <view class="sheet-l">总分</view>
+            </view>
+            <view class="sheet-stat">
+              <view class="sheet-n">{{bullseyes}}</view>
+              <view class="sheet-l">满分</view>
+            </view>
+            <view class="sheet-stat">
+              <view class="sheet-n">{{resultSpills}}</view>
+              <view class="sheet-l">溢出</view>
+            </view>
+            <view class="sheet-stat">
+              <view class="sheet-n">{{streak}}</view>
+              <view class="sheet-l">连续</view>
+            </view>
+          </view>
+          <view class="droplets">
+            <view class="drop" wx:for="{{resultDrops}}" wx:key="index" style="background: {{item}};"></view>
+          </view>
+        </view>
+        <scroll-view class="popup-body" scroll-y>
+          <view class="round-list">
+            <view class="round-row" wx:for="{{roundRows}}" wx:key="index">
+              <view class="round-dot" style="background: {{item.color}};"></view>
+              <view class="round-name">{{item.name}}</view>
+              <view class="round-note">{{item.note}}</view>
+              <view class="round-score">{{item.score}}</view>
+            </view>
+          </view>
+        </scroll-view>
+        <view class="popup-foot">
+          <view class="row sheet-actions">
+            <view class="btn green" catchtap="onOpenCard">保存卡片</view>
+            <button class="btn yellow" open-type="share" hover-class="btn-hover">挑战好友</button>
+          </view>
+          <view class="btn retry-btn" catchtap="onRetryDaily" hover-class="btn-hover">重新挑战</view>
+          <view class="sheet-foot">全网同一套题 · 每天早上 8 点刷新</view>
+        </view>
+      </block>
+      <block wx:else>
+        <view class="popup-head">
+          <view class="sheet-close" catchtap="onHome">×</view>
+          <view class="sheet-title sheet-title-long">三次溢出，到此为止</view>
+          <view class="sheet-sub">倒了 {{pours}} 次，{{finalScore}} 分。</view>
+          <view class="sheet-stats">
+            <view class="sheet-stat">
+              <view class="sheet-n">{{finalScore}}</view>
+              <view class="sheet-l">分数</view>
+            </view>
+            <view class="sheet-stat">
+              <view class="sheet-n">{{pours}}</view>
+              <view class="sheet-l">次数</view>
+            </view>
+            <view class="sheet-stat">
+              <view class="sheet-n">{{bullseyes}}</view>
+              <view class="sheet-l">满分</view>
+            </view>
+            <view class="sheet-stat">
+              <view class="sheet-n">{{endlessBest}}</view>
+              <view class="sheet-l">最佳</view>
+            </view>
+          </view>
+        </view>
+        <scroll-view class="popup-body" scroll-y>
+          <view class="round-list">
+            <view class="round-row" wx:for="{{roundRows}}" wx:key="index">
+              <view class="round-dot" style="background: {{item.color}};"></view>
+              <view class="round-name">{{item.name}}</view>
+              <view class="round-note">{{item.note}}</view>
+              <view class="round-score">{{item.score}}</view>
+            </view>
+          </view>
+        </scroll-view>
+        <view class="popup-foot">
+          <view class="row sheet-actions">
+            <view class="btn again" catchtap="onEndless" hover-class="btn-hover">再来一次</view>
+            <button class="btn yellow" open-type="share" hover-class="btn-hover">挑战好友</button>
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <view class="card-view" wx:elif="{{view === 'card'}}">
+    <canvas type="2d" id="card" class="card-canvas"></canvas>
+    <view class="row card-actions">
+      <view class="btn" bindtap="onSaveCard">保存图片</view>
+      <view class="btn ghost" bindtap="onCloseCard">关闭</view>
+    </view>
+  </view>
+</view>

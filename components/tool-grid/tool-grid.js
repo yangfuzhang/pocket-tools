@@ -5,7 +5,8 @@ const ICON_SRC = {
   tap: '/assets/icons/tap.png',
   hue: '/assets/icons/hue.png',
   phone: '/assets/icons/phone.png',
-  term: '/assets/icons/term.png'
+  term: '/assets/icons/term.png',
+  pour: '/assets/icons/pour.png'
 }
 
 Component({

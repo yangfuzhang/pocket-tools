@@ -1,0 +1,11 @@
+{
+  "navigationBarTitleText": "倒水挑战",
+  "navigationBarBackgroundColor": "#F4EFE4",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#F4EFE4",
+  "disableScroll": true,
+  "enableShareAppMessage": true,
+  "usingComponents": {
+    "favorite-button": "/components/favorite-button/favorite-button"
+  }
+}
