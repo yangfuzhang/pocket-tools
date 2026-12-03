@@ -322,24 +322,14 @@ button.btn::after {
   line-height: 1;
 }
 
-.roundlbl {
-  margin-top: 8rpx;
+.round-now {
   overflow: hidden;
-  color: #8a8072;
-  font-size: 26rpx;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.badge {
-  display: flex;
-  align-items: center;
-  gap: 12rpx;
   color: #241f1a;
   font-size: 30rpx;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .swatch {
@@ -380,15 +370,64 @@ button.btn::after {
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  gap: 12rpx;
-  padding: 20rpx 32rpx 24rpx;
+  gap: 10rpx;
+  padding: 12rpx 32rpx 16rpx;
+}
+
+.spec {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx 10rpx;
+  max-width: 100%;
+  color: #241f1a;
+  font-size: 28rpx;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.spec-sep {
+  color: #c4b8a6;
+  font-weight: 600;
+}
+
+.spec-vessel {
+  font-weight: 700;
+}
+
+.spec-cap {
+  color: #6d6458;
+  font-weight: 700;
+}
+
+.spec-tag {
+  margin-left: 4rpx;
+  padding: 2rpx 12rpx 4rpx;
+  border: 2px solid #2b2a28;
+  border-radius: 8rpx;
+  background: #f6f0e4;
+  box-shadow: 2px 2px 0 #2b2a28;
+  color: #241f1a;
+  font-size: 22rpx;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.spec-tag.shake {
+  background: #febf03;
+}
+
+.spec-tag.leak,
+.spec-tag.both {
+  background: #ff8a65;
 }
 
 .hint {
   width: 100%;
   color: #8a8072;
-  font-size: 28rpx;
-  line-height: 1.7;
+  font-size: 26rpx;
+  line-height: 1.5;
   text-align: center;
 }
 

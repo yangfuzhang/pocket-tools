@@ -32,6 +32,9 @@ Page({
     hudPhase: 'ready',
     hintLead: '',
     hintVessel: '',
+    hintCap: '',
+    hintHazard: '',
+    hazardKind: '',
     hintTip: '',
     errorPx: 0,
     errorLabel: '',
@@ -311,6 +314,9 @@ Page({
       hudPhase: hud.phase,
       hintLead: hud.hintLead,
       hintVessel: hud.hintVessel,
+      hintCap: hud.hintCap,
+      hintHazard: hud.hintHazard,
+      hazardKind: hud.hazardKind,
       hintTip: hud.hintTip,
       errorPx: hud.errorPx,
       errorLabel: hud.errorLabel,
@@ -508,7 +514,6 @@ Page({
     const audio = this.ensureAudio()
     if (!audio) return
     this.pourStop()
-    this.warnNext = 0
     const src = audio.ctx.createBufferSource()
     src.buffer = audio.buffer
     src.loop = true
@@ -578,51 +583,13 @@ Page({
     const pour = audio && audio.pour
     if (!pour) return
     const over = Math.max(0, Math.min(1, amount))
-    pour.over = over
     const duck = pour.baseGain * (1 - over * 0.2)
     const now = audio.ctx.currentTime
     if (pour.gain.gain.linearRampToValueAtTime) pour.gain.gain.linearRampToValueAtTime(duck, now + 0.08)
     else pour.gain.gain.value = duck
-    if (over <= 0.02) {
-      this.warnNext = 0
-      return
-    }
-    const gap = 780 - over * 520
-    const t = Date.now()
-    if (this.warnNext && t < this.warnNext) return
-    this.warnNext = t + gap
-    this.warnPulse(over)
-  },
-
-  warnPulse(over) {
-    const audio = this.ensureAudio()
-    if (!audio) return
-    const start = audio.ctx.currentTime
-    const vol = 0.06 + over * 0.045
-    this.softTone(466, start, 0.08, vol)
-    this.softTone(349, start + 0.09, 0.11, vol * 0.85)
-  },
-
-  softTone(freq, start, dur, vol) {
-    const audio = this.audio
-    if (!audio) return
-    try {
-      const osc = audio.ctx.createOscillator()
-      const gain = audio.ctx.createGain()
-      osc.type = 'sine'
-      osc.frequency.value = freq
-      gain.gain.setValueAtTime(0.0001, start)
-      gain.gain.linearRampToValueAtTime(vol, start + 0.014)
-      gain.gain.exponentialRampToValueAtTime(0.001, start + dur)
-      osc.connect(gain)
-      gain.connect(audio.master)
-      osc.start(start)
-      osc.stop(start + dur + 0.03)
-    } catch (error) {}
   },
 
   pourStop() {
-    this.warnNext = 0
     const audio = this.audio
     if (!audio) return
     const now = audio.ctx.currentTime

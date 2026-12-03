@@ -2,10 +2,10 @@ const LIQUIDS = {
   water: { name: '水', colors: ['#c8ecf8', '#63bfe2', '#2a86ad'], surface: '#eaf8fd', damp: 1.9, kSpr: 19, rate: 0.26, visc: 0, foam: 0, fizz: 0, pourFreq: 1080, pourGain: 0.26, splash: '#8fd3ec', tip: '最普通，也最容易失手。' },
   milk: { name: '牛奶', colors: ['#ffffff', '#f4f0e7', '#dcd5c6'], surface: '#ffffff', damp: 2.3, kSpr: 21, rate: 0.22, visc: 0.3, foam: 0.05, fizz: 0, pourFreq: 920, pourGain: 0.24, splash: '#f6f2ea', tip: '比水稠一点，晃得没那么疯。' },
   soymilk: { name: '豆浆', colors: ['#fffaea', '#f0e4c8', '#d8c8a2'], surface: '#fff6dd', damp: 3.6, kSpr: 30, rate: 0.185, visc: 0.6, foam: 0.1, fizz: 0, pourFreq: 840, pourGain: 0.32, splash: '#f2e6c8', tip: '黏，倒得慢，水花少。' },
-  honey: { name: '蜂蜜', colors: ['#ffdd8f', '#e8a33d', '#a8651a'], surface: '#ffe7a6', damp: 9.4, kSpr: 52, rate: 0.12, visc: 1, foam: 0.02, fizz: 0, pourFreq: 760, pourGain: 0.28, splash: '#e6a63f', tip: '几乎不晃，但流速极慢，很容易倒过头。' },
+  honey: { name: '蜂蜜', colors: ['#ffdd8f', '#e8a33d', '#a8651a'], surface: '#ffe7a6', damp: 9.4, kSpr: 52, rate: 0.185, visc: 1, foam: 0.02, fizz: 0, pourFreq: 760, pourGain: 0.28, splash: '#e6a63f', tip: '几乎不晃，但流速极慢，很容易倒过头。' },
   beer: { name: '啤酒', colors: ['#f8dd96', '#e3ab45', '#b4761e'], surface: '#fff0c4', damp: 2.05, kSpr: 20, rate: 0.24, visc: 0.1, foam: 1, fizz: 0.7, pourFreq: 1150, pourGain: 0.14, splash: '#edb45a', tip: '泡沫不算数——要等它散尽才结算。' },
   coffee: { name: '咖啡', colors: ['#b07a4e', '#6f3f22', '#341b0d'], surface: '#c08a5c', damp: 2.15, kSpr: 20, rate: 0.24, visc: 0.2, foam: 0.16, fizz: 0.1, pourFreq: 880, pourGain: 0.24, splash: '#7a4a2a', tip: '薄薄一层咖啡沫，很快破。' },
-  oil: { name: '食用油', colors: ['#ffeeb0', '#f0c24b', '#b0851c'], surface: '#fff3c4', damp: 3.1, kSpr: 25, rate: 0.17, visc: 0.7, foam: 0.04, fizz: 0, pourFreq: 800, pourGain: 0.26, splash: '#f2c95c', tip: '稠、滑，表面张力大，晃起来很慢。' },
+  oil: { name: '食用油', colors: ['#ffeeb0', '#f0c24b', '#b0851c'], surface: '#fff3c4', damp: 3.1, kSpr: 25, rate: 0.20, visc: 0.7, foam: 0.04, fizz: 0, pourFreq: 800, pourGain: 0.26, splash: '#f2c95c', tip: '稠、滑，表面张力大，晃起来很慢。' },
   wine: { name: '红酒', colors: ['#b8435c', '#8a2338', '#4a0f1e'], surface: '#d4738a', damp: 3.6, kSpr: 11, rate: 0.25, visc: 0.18, foam: 0, fizz: 0, pourFreq: 960, pourGain: 0.24, splash: '#8a2338', legs: 1, tip: '酒泪会顺着杯壁滑下来。' },
   soda: { name: '汽水', colors: ['#ffe9a3', '#f5c33d', '#e08914'], surface: '#fff4c8', damp: 1.6, kSpr: 15, rate: 0.31, visc: 0, foam: 0.45, fizz: 1, pourFreq: 1300, pourGain: 0.15, splash: '#f0c24a', tip: '气泡一直在顶，水面很难真正平静。' }
 }
@@ -15,13 +15,13 @@ const VESSELS = {
   mug: { name: '马克杯', aspect: 0.78, start: 0.28, target: [0.42, 0.82], kind: 'mug', capacity: 400, pourK: 1, profile: [[0, 0.84], [0.08, 0.92], [0.9, 1], [1, 0.97]] },
   jar: { name: '水壶', aspect: 0.9, start: 0.22, target: [0.42, 0.8], kind: 'pitcher', capacity: 1500, pourK: 1.04, profile: [[0, 0.5], [0.05, 0.64], [0.12, 0.84], [0.22, 0.97], [0.34, 1], [0.5, 0.97], [0.64, 0.86], [0.76, 0.7], [0.88, 0.54], [0.94, 0.52], [1, 0.58]] },
   beaker: { name: '量杯', aspect: 0.66, start: 0.3, target: [0.42, 0.82], kind: 'beaker', capacity: 500, pourK: 1, profile: [[0, 0.56], [0.1, 0.6], [1, 1]] },
-  snifter: { name: '白兰地杯', aspect: 0.82, start: 0.22, target: [0.42, 0.8], kind: 'snifter', capacity: 400, pourK: 1, profile: [[0, 0.38], [0.05, 0.7], [0.14, 0.96], [0.26, 1], [0.42, 0.92], [0.6, 0.72], [0.78, 0.52], [0.92, 0.4], [1, 0.36]] },
+  snifter: { name: '白兰地杯', aspect: 0.96, start: 0.22, target: [0.42, 0.8], kind: 'snifter', capacity: 400, pourK: 1, profile: [[0, 0.055], [0.05, 0.28], [0.12, 0.58], [0.22, 0.82], [0.34, 0.96], [0.46, 1], [0.6, 0.96], [0.74, 0.84], [0.88, 0.68], [1, 0.58]] },
   gourd: { name: '葫芦瓶', aspect: 0.58, start: 0.2, target: [0.42, 0.8], kind: 'gourd', capacity: 800, pourK: 1.06, profile: [[0, 0]] },
   bucket: { name: '水桶', aspect: 1.05, start: 0.18, target: [0.4, 0.8], kind: 'bucket', capacity: 10000, pourK: 1.1, straight: true, profile: [[0, 0.7], [1, 1]] },
-  sink: { name: '水槽', aspect: 1.45, start: 0.14, target: [0.4, 0.8], kind: 'sink', pourX: 0.38, capacity: 20000, pourK: 1.22, profile: [[0, 0.9], [0.08, 1], [0.92, 1], [1, 0.9]] },
-  tub: { name: '浴缸', aspect: 1.92, start: 0.12, target: [0.4, 0.8], kind: 'tub', pourX: 0.4, capacity: 180000, pourK: 1.32, profile: [[0, 0.68], [0.16, 1], [0.84, 1], [1, 0.68]] },
+  sink: { name: '水槽', aspect: 1.52, start: 0.14, target: [0.4, 0.8], kind: 'sink', pourX: 0.38, capacity: 20000, pourK: 1.22, profile: [[0, 0.88], [0.06, 0.98], [0.14, 1], [0.86, 1], [0.94, 0.98], [1, 0.88]] },
+  tub: { name: '浴缸', aspect: 2.02, start: 0.12, target: [0.4, 0.8], kind: 'tub', pourX: 0.4, capacity: 180000, pourK: 1.32, profile: [[0, 0.72], [0.07, 0.86], [0.16, 0.96], [0.3, 1], [1, 1]] },
   pond: { name: '池塘', aspect: 2.45, start: 0.1, target: [0.4, 0.8], kind: 'pond', capacity: 500000, pourK: 1.4, profile: [[0, 0.5], [0.05, 0.7], [0.12, 0.88], [0.22, 0.97], [0.4, 1], [0.62, 1], [0.8, 0.96], [0.92, 0.9], [1, 0.84]] },
-  pool: { name: '泳池', aspect: 3.1, start: 0.08, target: [0.4, 0.8], kind: 'pool', capacity: 2000000, pourK: 1.48, profile: [[0, 0.86], [0.08, 1], [0.92, 1], [1, 0.86]] }
+  pool: { name: '泳池', aspect: 2.72, start: 0.08, target: [0.4, 0.8], kind: 'pool', capacity: 2000000, pourK: 1.48, straight: true, profile: [[0, 0.94], [1, 1]] }
 }
 
 const SOURCES = {
@@ -177,6 +177,14 @@ function formatVolError(ml) {
   return Math.round(liters) + ' 升'
 }
 
+function formatCapacity(ml) {
+  if (!ml) return ''
+  if (ml < 1000) return Math.round(ml) + ' 毫升'
+  const liters = ml / 1000
+  if (liters < 10 && liters !== Math.round(liters)) return (Math.round(liters * 10) / 10) + ' 升'
+  return Math.round(liters) + ' 升'
+}
+
 function describeRound(row) {
   if (!row) return ''
   if (row.dir === 'hit' || row.score >= 100) return '正好压线'
@@ -291,9 +299,10 @@ function createGame(hooks) {
 
   function vesselClearance(v) {
     const kind = (v || vessel()).kind
-    if (kind === 'sink') return 92
-    if (kind === 'tub') return 56
+    if (kind === 'sink') return 100
+    if (kind === 'tub') return 64
     if (kind === 'pond' || kind === 'pool') return 40
+    if (kind === 'snifter') return 36
     return 28
   }
 
@@ -327,12 +336,19 @@ function createGame(hooks) {
     if (kind === 'beaker') R = 16
     if (kind === 'bucket') T = 22
     if (kind === 'sink') {
-      L = 20
-      R = 20
-      T = 80
+      L = 22
+      R = 22
+      T = 86
     }
-    if (kind === 'tub') T = 38
-    return { L, R, T }
+    if (kind === 'tub') T = 48
+    if (kind === 'pool') {
+      L = 10
+      R = 10
+      T = 26
+    }
+    if (kind === 'snifter') T = 12
+    const B = kind === 'snifter' ? 76 : (kind === 'tub' ? 18 : 0)
+    return { L, R, T, B }
   }
 
   function layout() {
@@ -344,7 +360,8 @@ function createGame(hooks) {
     const gap = machine ? 38 : vesselClearance(v)
     const margin = 16
     let maxW = Math.min(W * 0.72, 820)
-    let maxH = Math.min(H - margin * 2 - slot - gap, H * 0.64, 560)
+    const footPad = v.kind === 'snifter' ? 76 : 0
+    let maxH = Math.min(H - margin * 2 - slot - gap - footPad, v.kind === 'snifter' ? H * 0.38 : H * 0.64, 560)
     maxW = Math.max(72, maxW)
     maxH = Math.max(64, maxH)
     let h = Math.min(maxH, maxW / aspect)
@@ -364,11 +381,11 @@ function createGame(hooks) {
       h = w / aspect
     }
     const extra = vesselExtras(v, w)
-    const groupH = slot + gap + extra.T + h
+    const groupH = slot + gap + extra.T + h + extra.B
     const groupY = Math.max(4, (H - groupH) * 0.12)
     const x = (W - w) / 2
     let y = groupY + slot + gap + extra.T
-    y = Math.max(slot + gap + extra.T + 6, Math.min(y, H - h - 24))
+    y = Math.max(slot + gap + extra.T + 6, Math.min(y, H - h - Math.max(24, extra.B)))
     G.box = { x: x, y: y, w: w, h: h }
   }
 
@@ -398,13 +415,28 @@ function createGame(hooks) {
     }
     const L = liquid()
     const V = vessel()
+    let hintHazard = ''
+    let hazardKind = ''
+    if (G.hazardShake && G.hazardLeak) {
+      hintHazard = '又晃又漏'
+      hazardKind = 'both'
+    } else if (G.hazardShake) {
+      hintHazard = '会晃'
+      hazardKind = 'shake'
+    } else if (G.hazardLeak) {
+      hintHazard = '在漏'
+      hazardKind = 'leak'
+    }
     return {
       score: total,
       scoreCap: G.mode === 'daily',
       roundlbl,
       phase: G.phase,
       hintLead: L.name,
-      hintVessel: V.name + (G.hazardShake && G.hazardLeak ? ' · 又晃又漏' : G.hazardShake ? ' · 会晃' : G.hazardLeak ? ' · 在漏' : ''),
+      hintVessel: V.name,
+      hintCap: formatCapacity(V.capacity),
+      hintHazard: hintHazard,
+      hazardKind: hazardKind,
       hintTip: G.hazardShake && G.hazardLeak
         ? '杯子又晃又漏，得边倒边看水位。'
         : G.hazardShake
@@ -506,13 +538,14 @@ function createGame(hooks) {
     G.wobbleT = 0
     G.phase = 'ready'
     G.fill = Math.min(0.5, v.start * (G.mode === 'endless' ? 0.75 + rng() * 0.5 : 1))
-    G.startFill = G.fill
     const span = v.target || [0.42, 0.8]
     if (G.mode === 'daily' && dailyPlan && dailyPlan[G.round]) {
       G.target = dailyPlan[G.round].target
     } else {
       G.target = span[0] + Math.random() * (span[1] - span[0])
     }
+    G.fill = Math.min(G.fill, Math.max(0.04, G.target - 0.2))
+    G.startFill = G.fill
     G.foam = 0
     G.tilt = 0
     G.sourceTilt = 0.16
@@ -674,6 +707,10 @@ function createGame(hooks) {
     return G.box.y + G.box.h - G.target * G.box.h * 0.9
   }
 
+  function leakSide() {
+    return vessel().kind === 'mug' ? -1 : 1
+  }
+
   function leakPoint() {
     const box = G.box
     const inner = box.h * 0.9
@@ -684,8 +721,9 @@ function createGame(hooks) {
     const lo = targetY + Math.max(8, box.h * 0.03)
     const hi = startY - Math.max(6, box.h * 0.02)
     const y = lo > hi ? (targetY + startY) * 0.5 : Math.max(lo, Math.min(hi, prefer))
-    const wall = wallAtY(y, 1)
-    return { x: wall.x, y: y }
+    const side = leakSide()
+    const wall = wallAtY(y, side)
+    return { x: wall.x, y: y, side: side }
   }
 
   function wallAtY(y, side) {
@@ -1079,7 +1117,7 @@ function createGame(hooks) {
         const land = wallAtY(box.y + box.h, side)
         G.splash.push({
           x: land.x + side * 10 + (Math.random() - 0.5) * 8,
-          y: box.y + box.h + 14,
+          y: groundY() + 14,
           vx: side * (12 + Math.random() * 28) + (Math.random() - 0.5) * 16,
           vy: 18 + Math.random() * 40,
           life: 1,
@@ -1356,22 +1394,21 @@ function createGame(hooks) {
     for (let i = 0; i < 90; i++) ctx.fillRect((i * 97.3) % W, (i * 61.7) % H, 1.4, 1.4)
     ctx.restore()
     const box = G.box
-    const floorY = box.y + box.h + 18
-    ctx.save()
-    ctx.strokeStyle = 'rgba(120,105,85,.18)'
-    ctx.lineWidth = 1
-    ctx.beginPath()
-    ctx.moveTo(W * 0.08, floorY)
-    ctx.lineTo(W * 0.92, floorY)
-    ctx.stroke()
+    const floorY = groundY() + 18
     if (G.puddle > 0.01) {
+      ctx.save()
       const pw = box.w * (0.55 + Math.min(0.7, G.puddle * 0.8))
+      let px = box.x + box.w / 2
+      if (G.hazardLeak) {
+        const hole = leakPoint()
+        px = hole.x + hole.side * 12
+      }
       ctx.globalAlpha = 0.3 + Math.min(0.4, G.puddle)
       ctx.fillStyle = liquid().colors[1]
-      oval(box.x + box.w / 2, floorY + 6, pw * 0.5, Math.min(26, 8 + G.puddle * 22))
+      oval(px, floorY + 6, pw * 0.5, Math.min(26, 8 + G.puddle * 22))
       ctx.fill()
+      ctx.restore()
     }
-    ctx.restore()
   }
 
   function drawTargetLine() {
@@ -1409,11 +1446,11 @@ function createGame(hooks) {
     if (kind === 'mug') return '#f3e8d4'
     if (kind === 'pitcher') return '#f4eee2'
     if (kind === 'bucket') return '#b4bec6'
-    if (kind === 'sink') return '#eceef0'
-    if (kind === 'tub') return '#f4efe8'
+    if (kind === 'sink') return '#e4eaee'
+    if (kind === 'tub') return '#f7f2eb'
     if (kind === 'gourd') return '#e4b45c'
     if (kind === 'pond') return 'rgba(78, 112, 86, 0.55)'
-    if (kind === 'pool') return '#8fc6ce'
+    if (kind === 'pool') return '#7ec8d4'
     return 'rgba(232, 242, 246, 0.55)'
   }
 
@@ -1435,13 +1472,17 @@ function createGame(hooks) {
       g.addColorStop(0.62, '#a8b3bc')
       g.addColorStop(1, '#7e8a94')
     } else if (kind === 'sink') {
-      g.addColorStop(0, '#c9ced4')
-      g.addColorStop(0.45, '#f2f4f6')
-      g.addColorStop(1, '#b7bdc4')
+      g.addColorStop(0, '#9aa4ae')
+      g.addColorStop(0.22, '#d5dde4')
+      g.addColorStop(0.5, '#f4f7fa')
+      g.addColorStop(0.78, '#c8d0d8')
+      g.addColorStop(1, '#8e98a2')
     } else if (kind === 'tub') {
-      g.addColorStop(0, '#ddd4c8')
-      g.addColorStop(0.5, '#f8f4ee')
-      g.addColorStop(1, '#d4cbc0')
+      g.addColorStop(0, '#cfc6bc')
+      g.addColorStop(0.22, '#f3ece4')
+      g.addColorStop(0.52, '#fffdf9')
+      g.addColorStop(0.8, '#ebe3d8')
+      g.addColorStop(1, '#c8bfb4')
     } else if (kind === 'gourd') {
       g.addColorStop(0, '#9a5c1c')
       g.addColorStop(0.28, '#e0a43a')
@@ -1453,9 +1494,11 @@ function createGame(hooks) {
       g.addColorStop(0.5, '#5a8760')
       g.addColorStop(1, '#355840')
     } else if (kind === 'pool') {
-      g.addColorStop(0, '#6eacb8')
-      g.addColorStop(0.45, '#b3dce2')
-      g.addColorStop(1, '#5f9eaa')
+      g.addColorStop(0, '#2f8fa3')
+      g.addColorStop(0.28, '#5eb9c8')
+      g.addColorStop(0.58, '#8ed4de')
+      g.addColorStop(0.82, '#4eafbe')
+      g.addColorStop(1, '#2a8496')
     } else {
       g.addColorStop(0, 'rgba(186, 214, 222, 0.55)')
       g.addColorStop(0.4, 'rgba(255, 255, 255, 0.22)')
@@ -1484,12 +1527,12 @@ function createGame(hooks) {
     ctx.fillRect(box.x - 4, box.y, box.w + 8, box.h + 4)
     const cx = box.x + box.w / 2
     const hw = profileHalf(vessel(), 0.04) * box.w / 2
-    if (kind !== 'gourd') {
+    if (kind !== 'gourd' && kind !== 'snifter' && kind !== 'pool') {
       ctx.fillStyle = 'rgba(32, 26, 20, 0.1)'
       oval(cx, box.y + box.h - 7, hw * 0.9, Math.max(4, box.w * 0.035))
       ctx.fill()
     }
-    if (kind === 'glass' || kind === 'beaker' || kind === 'snifter') {
+    if (kind === 'glass' || kind === 'beaker') {
       ctx.fillStyle = 'rgba(120, 160, 176, 0.28)'
       ctx.fillRect(box.x, box.y + box.h * 0.9, box.w, box.h * 0.12)
     }
@@ -1497,7 +1540,7 @@ function createGame(hooks) {
   }
 
   function shineVessel() {
-    if (vessel().kind === 'pond') return
+    if (vessel().kind === 'pond' || vessel().kind === 'pool') return
     const box = G.box
     ctx.save()
     vesselPath()
@@ -1518,15 +1561,21 @@ function createGame(hooks) {
   }
 
   function drawRim() {
-    if (vessel().kind === 'pond' || vessel().kind === 'gourd') return
+    if (vessel().kind === 'pond' || vessel().kind === 'gourd' || vessel().kind === 'pool' || vessel().kind === 'sink') return
     const box = G.box
     const v = vessel()
     const kind = v.kind
     const cx = box.x + box.w / 2
     const hw = profileHalf(v, 1) * box.w / 2
-    const ry = Math.max(5, Math.min(12, box.w * 0.048))
+    const ry = kind === 'tub'
+      ? Math.max(8, Math.min(18, box.h * 0.16))
+      : Math.max(5, Math.min(12, box.w * 0.048))
     ctx.save()
-    ctx.fillStyle = kind === 'pool' ? 'rgba(236, 248, 250, 0.92)' : 'rgba(255, 255, 255, 0.78)'
+    ctx.fillStyle = kind === 'pool'
+      ? 'rgba(236, 248, 250, 0.92)'
+      : kind === 'tub'
+        ? 'rgba(255, 252, 248, 0.96)'
+        : 'rgba(255, 255, 255, 0.78)'
     oval(cx, box.y + 1.5, hw, ry)
     ctx.fill()
     ctx.strokeStyle = 'rgba(43, 40, 35, 0.48)'
@@ -1546,12 +1595,38 @@ function createGame(hooks) {
     ctx.restore()
   }
 
+  function snifterStemH(box) {
+    return Math.max(28, box.h * 0.34)
+  }
+
+  function tubFootH(box) {
+    return Math.max(12, Math.min(18, box.h * 0.14))
+  }
+
+  function groundY() {
+    const box = G.box
+    const kind = vessel().kind
+    if (kind === 'snifter') return box.y + box.h + snifterStemH(box)
+    if (kind === 'tub') return box.y + box.h + tubFootH(box)
+    return box.y + box.h
+  }
+
   function drawVessel() {
     const box = G.box
+    const snifter = vessel().kind === 'snifter'
+    const stemH = snifter ? snifterStemH(box) : 0
     ctx.save()
     ctx.globalAlpha = 0.13
     ctx.fillStyle = '#000'
-    oval(box.x + box.w / 2, box.y + box.h + 14, box.w * 0.48, 13)
+    if (snifter) {
+      oval(box.x + box.w / 2, box.y + box.h + stemH + 12, Math.max(22, box.w * 0.38), 12)
+    } else if (vessel().kind === 'tub') {
+      oval(box.x + box.w / 2, box.y + box.h + tubFootH(box) + 6, box.w * 0.44, 10)
+    } else if (vessel().kind === 'pool') {
+      oval(box.x + box.w / 2, box.y + box.h + 12, box.w * 0.46, 10)
+    } else {
+      oval(box.x + box.w / 2, box.y + box.h + 14, box.w * 0.48, 13)
+    }
     ctx.fill()
     ctx.restore()
     drawVesselBehind()
@@ -1578,62 +1653,158 @@ function createGame(hooks) {
     const kind = vessel().kind
     const cx = box.x + box.w / 2
     if (kind === 'sink') {
-      const fx = box.x + box.w * 0.8
+      const fx = box.x + box.w * 0.76
+      const deckY = box.y - 8
       ctx.save()
-      const deck = ctx.createLinearGradient(0, box.y - 24, 0, box.y + 4)
-      deck.addColorStop(0, '#e4dfd4')
-      deck.addColorStop(1, '#cfc8ba')
+      const deck = ctx.createLinearGradient(0, box.y - 22, 0, box.y + 6)
+      deck.addColorStop(0, '#f6f1e7')
+      deck.addColorStop(0.7, '#e6dfd2')
+      deck.addColorStop(1, '#d2cbbd')
       ctx.fillStyle = deck
-      ctx.strokeStyle = 'rgba(90,75,60,.45)'
-      ctx.lineWidth = 2
-      roundRectPath(box.x - 20, box.y - 22, box.w + 40, 28, 8)
+      ctx.strokeStyle = 'rgba(43,40,35,.48)'
+      ctx.lineWidth = 1.8
+      roundRectPath(box.x - 18, box.y - 20, box.w + 36, 26, 7)
       ctx.fill()
       ctx.stroke()
-      ctx.strokeStyle = '#9a958c'
-      ctx.lineWidth = 7
+      ctx.fillStyle = 'rgba(255,255,255,.28)'
+      roundRectPath(box.x - 12, box.y - 17, box.w + 24, 6, 3)
+      ctx.fill()
       ctx.lineCap = 'round'
-      ctx.beginPath()
-      ctx.moveTo(fx, box.y - 16)
-      ctx.bezierCurveTo(fx, box.y - 62, fx - 38, box.y - 66, fx - 44, box.y - 28)
-      ctx.stroke()
-      ctx.strokeStyle = '#c8c3ba'
-      ctx.lineWidth = 3.2
-      ctx.beginPath()
-      ctx.moveTo(fx, box.y - 16)
-      ctx.bezierCurveTo(fx, box.y - 62, fx - 38, box.y - 66, fx - 44, box.y - 28)
-      ctx.stroke()
-      ctx.fillStyle = '#8c877e'
-      oval(fx, box.y - 16, 8, 6)
+      ctx.lineJoin = 'round'
+      ctx.fillStyle = '#c5ced6'
+      ctx.strokeStyle = 'rgba(43,40,35,.5)'
+      ctx.lineWidth = 1.5
+      oval(fx, deckY, 12, 5.5)
       ctx.fill()
-      ctx.fillStyle = '#6f6a62'
-      oval(fx - 44, box.y - 24, 5.5, 4)
+      ctx.stroke()
+      roundRectPath(fx - 6.5, deckY - 16, 13, 16, 4)
       ctx.fill()
-      ctx.fillStyle = '#3f3a34'
-      oval(fx + 16, box.y - 10, 5, 5)
+      ctx.stroke()
+      ctx.fillStyle = 'rgba(255,255,255,.4)'
+      roundRectPath(fx - 3.5, deckY - 14, 3.5, 12, 1.5)
+      ctx.fill()
+      const spout = function (width, color) {
+        ctx.strokeStyle = color
+        ctx.lineWidth = width
+        ctx.beginPath()
+        ctx.moveTo(fx, deckY - 14)
+        ctx.lineTo(fx, deckY - 46)
+        ctx.bezierCurveTo(fx - 1, deckY - 68, fx - 34, deckY - 70, fx - 48, deckY - 42)
+        ctx.quadraticCurveTo(fx - 54, deckY - 28, fx - 52, deckY - 8)
+        ctx.stroke()
+      }
+      spout(10, '#7d868f')
+      spout(6.2, '#cfd7de')
+      ctx.strokeStyle = 'rgba(255,255,255,.5)'
+      ctx.lineWidth = 1.7
+      ctx.beginPath()
+      ctx.moveTo(fx - 2.2, deckY - 14)
+      ctx.lineTo(fx - 2.2, deckY - 46)
+      ctx.bezierCurveTo(fx - 3, deckY - 64, fx - 32, deckY - 68, fx - 46, deckY - 42)
+      ctx.stroke()
+      ctx.fillStyle = '#5c646c'
+      oval(fx - 52, deckY - 8, 7, 4.6)
+      ctx.fill()
+      ctx.strokeStyle = 'rgba(43,40,35,.45)'
+      ctx.lineWidth = 1.2
+      ctx.stroke()
+      ctx.fillStyle = '#2f3438'
+      oval(fx - 52, deckY - 6.5, 3.8, 2.2)
+      ctx.fill()
+      ctx.strokeStyle = '#7d868f'
+      ctx.lineWidth = 4.2
+      ctx.beginPath()
+      ctx.moveTo(fx + 6, deckY - 10)
+      ctx.lineTo(fx + 20, deckY - 24)
+      ctx.stroke()
+      ctx.strokeStyle = '#d5dde4'
+      ctx.lineWidth = 2.2
+      ctx.beginPath()
+      ctx.moveTo(fx + 6, deckY - 10)
+      ctx.lineTo(fx + 20, deckY - 24)
+      ctx.stroke()
+      ctx.fillStyle = '#d5dde4'
+      oval(fx + 21, deckY - 25, 5.4, 4.4)
+      ctx.fill()
+      ctx.strokeStyle = 'rgba(43,40,35,.48)'
+      ctx.lineWidth = 1.3
+      ctx.stroke()
+      ctx.fillStyle = 'rgba(255,255,255,.45)'
+      oval(fx + 20, deckY - 26, 2, 1.4)
       ctx.fill()
       ctx.restore()
     }
     if (kind === 'tub') {
-      const fx = box.x + box.w * 0.82
+      const fx = box.x + box.w * 0.78
+      const fy = box.y + 2
+      const foot = tubFootH(box)
       ctx.save()
-      ctx.strokeStyle = '#b7b1a8'
-      ctx.lineWidth = 8
+      ctx.strokeStyle = 'rgba(43,40,35,.42)'
+      ctx.lineWidth = 1.4
+      ctx.fillStyle = '#d8cfc4'
+      const feet = [box.x + box.w * 0.18, box.x + box.w * 0.82]
+      for (let i = 0; i < feet.length; i++) {
+        const x = feet[i]
+        ctx.beginPath()
+        ctx.moveTo(x - 6, box.y + box.h - 3)
+        ctx.lineTo(x + 6, box.y + box.h - 3)
+        ctx.lineTo(x + 4.5, box.y + box.h + foot - 2)
+        ctx.quadraticCurveTo(x, box.y + box.h + foot + 3, x - 4.5, box.y + box.h + foot - 2)
+        ctx.closePath()
+        ctx.fill()
+        ctx.stroke()
+        ctx.fillStyle = '#b7aa9c'
+        oval(x, box.y + box.h + foot, 8, 3)
+        ctx.fill()
+        ctx.stroke()
+        ctx.fillStyle = '#d8cfc4'
+      }
+      ctx.fillStyle = '#c8c3ba'
+      ctx.strokeStyle = 'rgba(43,40,35,.5)'
+      ctx.lineWidth = 1.6
+      oval(fx, fy - 2, 15, 6.5)
+      ctx.fill()
+      ctx.stroke()
+      ctx.strokeStyle = '#8f8a82'
+      ctx.lineWidth = 7
       ctx.lineCap = 'round'
       ctx.beginPath()
-      ctx.moveTo(fx, box.y - 6)
-      ctx.quadraticCurveTo(fx + 2, box.y - 30, fx - 18, box.y - 8)
+      ctx.moveTo(fx, fy - 6)
+      ctx.bezierCurveTo(fx + 1, fy - 34, fx - 26, fy - 40, fx - 38, fy - 10)
       ctx.stroke()
-      ctx.fillStyle = '#8a847c'
-      oval(fx, box.y - 6, 7, 5)
+      ctx.strokeStyle = '#d4cfc6'
+      ctx.lineWidth = 3.2
+      ctx.beginPath()
+      ctx.moveTo(fx, fy - 6)
+      ctx.bezierCurveTo(fx + 1, fy - 34, fx - 26, fy - 40, fx - 38, fy - 10)
+      ctx.stroke()
+      ctx.fillStyle = '#6a655e'
+      oval(fx - 38, fy - 9, 6.2, 4.4)
       ctx.fill()
-      ctx.fillStyle = '#3f3a34'
-      oval(fx - 18, box.y - 6, 4.5, 3.5)
+      ctx.fillStyle = '#c4552f'
+      oval(fx - 11, fy - 5, 5.2, 5.2)
       ctx.fill()
-      ctx.fillStyle = '#c9c4bc'
-      oval(fx + 14, box.y - 4, 6, 6)
+      ctx.strokeStyle = 'rgba(43,40,35,.45)'
+      ctx.lineWidth = 1.2
+      ctx.stroke()
+      ctx.fillStyle = '#5cb8dd'
+      oval(fx + 11, fy - 5, 5.2, 5.2)
       ctx.fill()
-      ctx.strokeStyle = 'rgba(90,75,60,.4)'
-      ctx.lineWidth = 1.4
+      ctx.stroke()
+      ctx.restore()
+    }
+    if (kind === 'pool') {
+      ctx.save()
+      ctx.fillStyle = '#e6dfd2'
+      ctx.strokeStyle = 'rgba(43,40,35,.42)'
+      ctx.lineWidth = 1.6
+      roundRectPath(box.x - 12, box.y - 16, box.w + 24, 22, 6)
+      ctx.fill()
+      ctx.stroke()
+      ctx.fillStyle = '#efe8dc'
+      vesselPath()
+      ctx.lineWidth = 14
+      ctx.strokeStyle = '#efe8dc'
       ctx.stroke()
       ctx.restore()
     }
@@ -1762,20 +1933,34 @@ function createGame(hooks) {
       ctx.restore()
     }
     if (kind === 'snifter') {
-      const footR = profileHalf(v, 0) * box.w / 2
+      const botY = box.y + box.h
+      const stemH = snifterStemH(box)
+      const joinW = Math.max(4, profileHalf(v, 0) * box.w * 0.55)
+      const stemW = Math.max(3.2, box.w * 0.034)
+      const footR = Math.max(18, box.w * 0.3)
       ctx.save()
-      ctx.fillStyle = 'rgba(210, 226, 232, 0.85)'
-      ctx.strokeStyle = 'rgba(43,40,35,.5)'
-      ctx.lineWidth = 1.6
-      oval(cx, box.y + box.h + 3, Math.max(10, footR * 0.85), 5)
+      ctx.fillStyle = 'rgba(232, 242, 246, 0.92)'
+      ctx.strokeStyle = 'rgba(43,40,35,.48)'
+      ctx.lineWidth = 1.5
+      ctx.beginPath()
+      ctx.moveTo(cx - joinW, botY - 6)
+      ctx.lineTo(cx + joinW, botY - 6)
+      ctx.lineTo(cx + stemW * 0.5, botY + stemH)
+      ctx.lineTo(cx - stemW * 0.5, botY + stemH)
+      ctx.closePath()
+      ctx.fill()
+      ctx.beginPath()
+      ctx.moveTo(cx - joinW, botY - 6)
+      ctx.lineTo(cx - stemW * 0.5, botY + stemH)
+      ctx.moveTo(cx + joinW, botY - 6)
+      ctx.lineTo(cx + stemW * 0.5, botY + stemH)
+      ctx.stroke()
+      oval(cx, botY + stemH + 1, footR, Math.max(4.8, box.w * 0.048))
       ctx.fill()
       ctx.stroke()
-      ctx.strokeStyle = 'rgba(180, 200, 210, 0.9)'
-      ctx.lineWidth = 3
-      ctx.beginPath()
-      ctx.moveTo(cx, box.y + box.h - 2)
-      ctx.lineTo(cx, box.y + box.h + 2)
-      ctx.stroke()
+      ctx.fillStyle = 'rgba(255,255,255,0.4)'
+      oval(cx, botY + stemH - 1.5, footR * 0.7, 3.2)
+      ctx.fill()
       ctx.restore()
     }
     if (kind === 'gourd') {
@@ -1857,21 +2042,53 @@ function createGame(hooks) {
       ctx.fill()
       ctx.restore()
     }
+    if (kind === 'tub') {
+      ctx.save()
+      ctx.fillStyle = '#c2bbb2'
+      ctx.strokeStyle = 'rgba(43,40,35,.42)'
+      ctx.lineWidth = 1.3
+      oval(box.x + box.w * 0.86, box.y + box.h * 0.22, 6.5, 7.5)
+      ctx.fill()
+      ctx.stroke()
+      ctx.fillStyle = '#6e6860'
+      oval(box.x + box.w * 0.86, box.y + box.h * 0.22, 2.6, 3.2)
+      ctx.fill()
+      ctx.fillStyle = 'rgba(255,255,255,.4)'
+      oval(box.x + box.w * 0.85, box.y + box.h * 0.205, 2.2, 1.6)
+      ctx.fill()
+      ctx.restore()
+    }
     if (kind === 'sink') {
       ctx.save()
-      ctx.fillStyle = '#9aa0a6'
-      oval(cx, box.y + box.h * 0.78, 11, 6)
+      ctx.fillStyle = '#c5ced4'
+      ctx.strokeStyle = 'rgba(43,40,35,.4)'
+      ctx.lineWidth = 1.3
+      oval(box.x + box.w * 0.86, box.y + box.h * 0.18, 5, 6)
       ctx.fill()
-      ctx.fillStyle = '#6e747a'
-      oval(cx, box.y + box.h * 0.78, 5, 3)
+      ctx.stroke()
+      ctx.fillStyle = '#5c646c'
+      oval(box.x + box.w * 0.86, box.y + box.h * 0.18, 2.2, 2.8)
       ctx.fill()
-      ctx.strokeStyle = 'rgba(255,255,255,.45)'
-      ctx.lineWidth = 1
+      const dy = box.y + box.h * 0.78
+      ctx.fillStyle = '#8b939c'
+      oval(cx, dy, 13, 7)
+      ctx.fill()
+      ctx.strokeStyle = 'rgba(43,40,35,.45)'
+      ctx.lineWidth = 1.4
+      ctx.stroke()
+      ctx.fillStyle = '#5a626a'
+      oval(cx, dy, 7.5, 4)
+      ctx.fill()
+      ctx.fillStyle = '#2f3438'
+      oval(cx, dy, 3.2, 1.8)
+      ctx.fill()
+      ctx.strokeStyle = 'rgba(230,236,240,.7)'
+      ctx.lineWidth = 1.1
       ctx.beginPath()
-      ctx.moveTo(cx - 7, box.y + box.h * 0.78)
-      ctx.lineTo(cx + 7, box.y + box.h * 0.78)
-      ctx.moveTo(cx, box.y + box.h * 0.78 - 4)
-      ctx.lineTo(cx, box.y + box.h * 0.78 + 4)
+      ctx.moveTo(cx - 8, dy)
+      ctx.lineTo(cx + 8, dy)
+      ctx.moveTo(cx, dy - 4.5)
+      ctx.lineTo(cx, dy + 4.5)
       ctx.stroke()
       ctx.restore()
     }
@@ -1931,35 +2148,108 @@ function createGame(hooks) {
       ctx.save()
       vesselPath()
       ctx.clip()
-      ctx.strokeStyle = 'rgba(255,255,255,.7)'
-      ctx.lineWidth = 3.2
-      ctx.setLineDash([11, 9])
-      ctx.beginPath()
-      ctx.moveTo(cx, top + 10)
-      ctx.lineTo(cx, box.y + box.h - 10)
-      ctx.stroke()
-      ctx.setLineDash([])
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)'
-      for (let i = 0; i < 9; i++) {
-        ctx.fillRect(box.x + 6 + i * ((box.w - 20) / 8), box.y + 8, Math.max(8, box.w * 0.04), 7)
+      ctx.strokeStyle = 'rgba(255,255,255,.2)'
+      ctx.lineWidth = 1
+      const tile = Math.max(11, box.w * 0.055)
+      for (let x = box.x + tile; x < box.x + box.w; x += tile) {
+        ctx.beginPath()
+        ctx.moveTo(x, box.y)
+        ctx.lineTo(x, box.y + box.h)
+        ctx.stroke()
       }
-      ctx.fillStyle = '#f0c94a'
-      roundRectPath(box.x + 10, box.y + box.h * 0.42, 18, 11, 2)
-      ctx.fill()
-      ctx.strokeStyle = 'rgba(255,255,255,.85)'
-      ctx.lineWidth = 2.4
+      for (let y = box.y + tile * 0.7; y < box.y + box.h; y += tile * 0.65) {
+        ctx.beginPath()
+        ctx.moveTo(box.x, y)
+        ctx.lineTo(box.x + box.w, y)
+        ctx.stroke()
+      }
+      ctx.strokeStyle = 'rgba(255,255,255,.88)'
+      ctx.lineWidth = 2.5
+      ctx.setLineDash([9, 7])
+      const lanes = 3
+      for (let i = 1; i <= lanes; i++) {
+        const x = box.x + box.w * (i / (lanes + 1))
+        ctx.beginPath()
+        ctx.moveTo(x, box.y + 16)
+        ctx.lineTo(x, box.y + box.h - 10)
+        ctx.stroke()
+      }
+      ctx.setLineDash([])
+      ctx.lineWidth = 3
+      for (let i = 1; i <= lanes; i++) {
+        const x = box.x + box.w * (i / (lanes + 1))
+        ctx.beginPath()
+        ctx.moveTo(x - 9, box.y + box.h - 16)
+        ctx.lineTo(x + 9, box.y + box.h - 16)
+        ctx.stroke()
+      }
+      const mw = Math.max(7, box.w * 0.032)
+      const mosaics = ['#f7f1e4', '#e8d59a', '#f7f1e4', '#dcc57a']
+      const count = Math.floor((box.w - 10) / mw)
+      for (let i = 0; i < count; i++) {
+        ctx.fillStyle = mosaics[i % mosaics.length]
+        ctx.fillRect(box.x + 6 + i * mw, box.y + 7, mw - 1.4, 9)
+      }
+      ctx.fillStyle = 'rgba(255,255,255,.8)'
+      ctx.font = '700 12px sans-serif'
+      ctx.textAlign = 'left'
+      ctx.textBaseline = 'middle'
+      ctx.fillText('1.4m', box.x + 12, box.y + box.h * 0.52)
+      ctx.restore()
+      ctx.save()
       ctx.lineCap = 'round'
+      ctx.lineJoin = 'round'
       const lx = box.x + box.w * 0.9
+      ctx.strokeStyle = '#8b939c'
+      ctx.lineWidth = 4.2
       ctx.beginPath()
-      ctx.moveTo(lx, box.y + 12)
-      ctx.lineTo(lx, box.y + box.h * 0.55)
-      ctx.moveTo(lx - 10, box.y + 12)
-      ctx.lineTo(lx - 10, box.y + box.h * 0.55)
-      ctx.moveTo(lx - 10, box.y + box.h * 0.28)
-      ctx.lineTo(lx, box.y + box.h * 0.28)
-      ctx.moveTo(lx - 10, box.y + box.h * 0.42)
-      ctx.lineTo(lx, box.y + box.h * 0.42)
+      ctx.moveTo(lx, box.y + 2)
+      ctx.lineTo(lx, box.y + box.h * 0.56)
+      ctx.moveTo(lx - 13, box.y + 2)
+      ctx.lineTo(lx - 13, box.y + box.h * 0.56)
       ctx.stroke()
+      ctx.strokeStyle = '#e8eef2'
+      ctx.lineWidth = 2.2
+      ctx.beginPath()
+      ctx.moveTo(lx, box.y + 2)
+      ctx.lineTo(lx, box.y + box.h * 0.56)
+      ctx.moveTo(lx - 13, box.y + 2)
+      ctx.lineTo(lx - 13, box.y + box.h * 0.56)
+      ctx.stroke()
+      ctx.strokeStyle = '#c5ced4'
+      ctx.lineWidth = 2.4
+      for (let r = 0; r < 4; r++) {
+        const y = box.y + 14 + r * Math.max(11, box.h * 0.1)
+        ctx.beginPath()
+        ctx.moveTo(lx - 13, y)
+        ctx.lineTo(lx, y)
+        ctx.stroke()
+      }
+      ctx.strokeStyle = '#8b939c'
+      ctx.lineWidth = 4
+      ctx.beginPath()
+      ctx.moveTo(lx, box.y + 2)
+      ctx.quadraticCurveTo(lx + 1, box.y - 16, lx - 8, box.y - 18)
+      ctx.moveTo(lx - 13, box.y + 2)
+      ctx.quadraticCurveTo(lx - 14, box.y - 16, lx - 20, box.y - 18)
+      ctx.stroke()
+      ctx.strokeStyle = '#e8eef2'
+      ctx.lineWidth = 2
+      ctx.beginPath()
+      ctx.moveTo(lx, box.y + 2)
+      ctx.quadraticCurveTo(lx + 1, box.y - 16, lx - 8, box.y - 18)
+      ctx.moveTo(lx - 13, box.y + 2)
+      ctx.quadraticCurveTo(lx - 14, box.y - 16, lx - 20, box.y - 18)
+      ctx.stroke()
+      ctx.fillStyle = '#f4efe4'
+      ctx.strokeStyle = 'rgba(43,40,35,.5)'
+      ctx.lineWidth = 1.5
+      roundRectPath(box.x + 12, box.y - 20, 26, 16, 3)
+      ctx.fill()
+      ctx.stroke()
+      ctx.fillStyle = '#febf03'
+      roundRectPath(box.x + 15, box.y - 18, 20, 6, 2)
+      ctx.fill()
       ctx.restore()
     }
     if (G.hazardLeak) {
@@ -2809,18 +3099,16 @@ function createGame(hooks) {
     const surf = box.y + box.h - G.fill * inner
     if (surf > hole.y - 1) return
     const L = liquid()
-    const floorY = box.y + box.h + 16
+    const floorY = groundY() + 16
     const now = Date.now() / 1000
     const n = 18
     const pts = []
     for (let k = 0; k <= n; k++) {
       const u = k / n
       const y = hole.y + (floorY - hole.y) * u
-      const wallY = Math.min(box.y + box.h, y)
-      const wall = wallAtY(wallY, 1)
       const wob = Math.sin(now * 7.5 + k * 0.42) * (0.5 + u * 1.6)
       const out = 3.2 + u * 9
-      pts.push([wall.x + out + wob, y])
+      pts.push([hole.x + hole.side * (out + wob), y])
     }
     const wTop = 4.4
     ctx.save()
@@ -2868,7 +3156,7 @@ function createGame(hooks) {
     const box = G.box
     const L = liquid()
     const ty = targetLineY()
-    const floorY = box.y + box.h + 18
+    const floorY = groundY() + 18
     const x0 = box.x + box.w * 0.02
     const x1 = box.x + box.w * 0.98
     const flow = Math.max(

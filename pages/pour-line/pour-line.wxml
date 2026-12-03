@@ -13,7 +13,7 @@
         <view class="scorebig">{{dailyTotal}}<text class="of">/1000</text></view>
         <view class="desc center">连续 {{streak}} 天 · 距离刷新 {{countdown}}</view>
         <view class="row home-actions">
-          <view class="btn ghost" bindtap="onDaily" hover-class="btn-hover">查看卡片</view>
+          <view class="btn ghost" bindtap="onDaily" hover-class="btn-hover">今日战绩</view>
           <button class="btn yellow" open-type="share" hover-class="btn-hover">挑战好友</button>
         </view>
         <view class="btn retry-home" bindtap="onRetryDaily" hover-class="btn-hover">重新挑战</view>
@@ -60,11 +60,7 @@
     </view>
     <view class="hud" wx:else>
       <view class="hud-left">
-        <view class="badge">
-          <view class="swatch" style="background: {{liqColor}};"></view>
-          <text>{{liqName}}</text>
-        </view>
-        <view class="roundlbl">{{roundlbl}}</view>
+        <view class="round-now">{{roundlbl}}</view>
       </view>
       <view class="hud-right">
         <view class="score">{{score}}<text class="of">/1000</text></view>
@@ -78,8 +74,16 @@
       </view>
     </view>
     <view class="bottom">
+      <view class="spec">
+        <view class="swatch" style="background: {{liqColor}};"></view>
+        <text class="liq">{{hintLead}}</text>
+        <text class="spec-sep">·</text>
+        <text class="spec-vessel">{{hintVessel}}</text>
+        <text class="spec-sep" wx:if="{{hintCap}}">·</text>
+        <text class="spec-cap" wx:if="{{hintCap}}">{{hintCap}}</text>
+        <view class="spec-tag {{hazardKind}}" wx:if="{{hintHazard}}">{{hintHazard}}</view>
+      </view>
       <view class="hint">
-        <view><text class="liq">{{hintLead}}</text> · {{hintVessel}}</view>
         <view wx:if="{{hudPhase === 'ready'}}">{{hintTip}}</view>
         <view wx:elif="{{hudPhase === 'pouring'}}">正在倒… 松手即停。</view>
         <view wx:elif="{{hudPhase === 'settling' && foamy}}">等泡沫散尽再结算。</view>
