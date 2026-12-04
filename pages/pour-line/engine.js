@@ -38,6 +38,8 @@ const SOURCES = {
 
 const WAVES = 160
 const SPILL_PX = 4
+// 略带俯视的画法：杯口椭圆的短半轴 = 半宽 × RIM_TILT，所有容器统一
+const RIM_TILT = 0.1
 const DAILY_LEN = 10
 const DAILY_VESSEL_TIERS = [
   ['glass', 'mug', 'beaker'],
@@ -301,6 +303,7 @@ function createGame(hooks) {
     const kind = (v || vessel()).kind
     if (kind === 'sink') return 100
     if (kind === 'tub') return 64
+    if (kind === 'bucket') return 44
     if (kind === 'pond' || kind === 'pool') return 40
     if (kind === 'snifter') return 36
     return 28
@@ -334,13 +337,14 @@ function createGame(hooks) {
       T = 14
     }
     if (kind === 'beaker') R = 16
-    if (kind === 'bucket') T = 22
+    if (kind === 'bucket') T = 36
     if (kind === 'sink') {
       L = 22
       R = 22
-      T = 86
+      // 台面和水龙头要高出盆口后沿，盆口越宽抬得越多
+      T = Math.ceil(70 + Math.max(13, w / 2 * RIM_TILT))
     }
-    if (kind === 'tub') T = 48
+    if (kind === 'tub') T = 56
     if (kind === 'pool') {
       L = 10
       R = 10
@@ -360,8 +364,9 @@ function createGame(hooks) {
     const gap = machine ? 38 : vesselClearance(v)
     const margin = 16
     let maxW = Math.min(W * 0.72, 820)
-    const footPad = v.kind === 'snifter' ? 76 : 0
-    let maxH = Math.min(H - margin * 2 - slot - gap - footPad, v.kind === 'snifter' ? H * 0.38 : H * 0.64, 560)
+    // T、B 与宽度无关，先按 0 宽取一次：容器上方的水龙头、提手和下方的杯脚都要算进可用高度
+    const pad = vesselExtras(v, 0)
+    let maxH = Math.min(H - margin * 2 - slot - gap - pad.T - pad.B, v.kind === 'snifter' ? H * 0.38 : H * 0.64, 560)
     maxW = Math.max(72, maxW)
     maxH = Math.max(64, maxH)
     let h = Math.min(maxH, maxW / aspect)
@@ -370,15 +375,23 @@ function createGame(hooks) {
       w = maxW
       h = w / aspect
     }
-    for (let i = 0; i < 4; i++) {
+    // 水槽的台面高度随盆口宽度变化，所以宽度和高度要一起迭代到都放得下
+    for (let i = 0; i < 6; i++) {
       const extra = vesselExtras(v, w)
       const side = (W - w) / 2
       const needL = Math.max(margin, extra.L, machineNeed)
       const needR = Math.max(margin, extra.R)
-      if (side >= needL && side >= needR) break
-      const fit = W - needL - needR
-      w = Math.max(64, Math.min(w, fit))
-      h = w / aspect
+      const fitW = W - needL - needR
+      const fitH = H - margin * 2 - slot - gap - extra.T - extra.B
+      if (w <= fitW && h <= fitH) break
+      if (w > fitW) {
+        w = Math.max(64, Math.min(w, fitW))
+        h = w / aspect
+      }
+      if (h > fitH) {
+        h = Math.max(64, fitH)
+        w = h * aspect
+      }
     }
     const extra = vesselExtras(v, w)
     const groupH = slot + gap + extra.T + h + extra.B
@@ -1282,6 +1295,35 @@ function createGame(hooks) {
     }
   }
 
+  // 单调三次插值（Fritsch–Carlson）：profile 里的折线变成圆滑曲线，且不会过冲
+  function profileSlope(p, i) {
+    const n = p.length
+    if (i <= 0) return (p[1][1] - p[0][1]) / (p[1][0] - p[0][0])
+    if (i >= n - 1) return (p[n - 1][1] - p[n - 2][1]) / (p[n - 1][0] - p[n - 2][0])
+    const h0 = p[i][0] - p[i - 1][0]
+    const h1 = p[i + 1][0] - p[i][0]
+    const d0 = (p[i][1] - p[i - 1][1]) / h0
+    const d1 = (p[i + 1][1] - p[i][1]) / h1
+    if (d0 * d1 <= 0) return 0
+    const w1 = 2 * h1 + h0
+    const w2 = h1 + 2 * h0
+    return (w1 + w2) / (w1 / d0 + w2 / d1)
+  }
+
+  function profileAt(p, t) {
+    const n = p.length
+    if (t <= p[0][0]) return p[0][1]
+    if (t >= p[n - 1][0]) return p[n - 1][1]
+    let i = 1
+    while (t > p[i][0]) i++
+    const h = p[i][0] - p[i - 1][0]
+    const s = (t - p[i - 1][0]) / h
+    const s2 = s * s
+    const s3 = s2 * s
+    return (2 * s3 - 3 * s2 + 1) * p[i - 1][1] + (s3 - 2 * s2 + s) * h * profileSlope(p, i - 1) +
+      (3 * s2 - 2 * s3) * p[i][1] + (s3 - s2) * h * profileSlope(p, i)
+  }
+
   function profileHalf(v, t) {
     if (v.kind === 'gourd') {
       const g = gourdGeom()
@@ -1298,16 +1340,7 @@ function createGame(hooks) {
       const r = g.neckR + (g.mouthR - g.neckR) * Math.max(0, Math.min(1, u))
       return r / (g.w / 2)
     }
-    const p = v.profile
-    if (t <= p[0][0]) return p[0][1]
-    for (let i = 1; i < p.length; i++) {
-      if (t <= p[i][0]) {
-        const span = p[i][0] - p[i - 1][0] || 1
-        const k = (t - p[i - 1][0]) / span
-        return p[i - 1][1] + (p[i][1] - p[i - 1][1]) * k
-      }
-    }
-    return p[p.length - 1][1]
+    return profileAt(v.profile, t)
   }
 
   function fillWidthK() {
@@ -1342,7 +1375,7 @@ function createGame(hooks) {
       return
     }
     const maxHalf = box.w / 2
-    const n = 44
+    const n = 64
     const cx = box.x + box.w / 2
     const cy = box.y + box.h
     const pts = []
@@ -1433,11 +1466,16 @@ function createGame(hooks) {
     ctx.stroke()
     ctx.font = '700 16px sans-serif'
     ctx.fillStyle = 'rgba(196,85,47,.95)'
-    ctx.textAlign = 'left'
     ctx.textBaseline = 'middle'
-    let lx = box.x + box.w + pad * 0.35 + 10
-    if (lx + 44 > W - 12) lx = box.x + box.w - 48
-    ctx.fillText('目标', lx, y)
+    const lx = box.x + box.w + pad * 0.35 + 10
+    if (lx + 44 > W - 12) {
+      // 右侧放不下：挪到虚线上方，右对齐到虚线末端，不压住虚线
+      ctx.textAlign = 'right'
+      ctx.fillText('目标', box.x + box.w + pad * 0.35, y - 13)
+    } else {
+      ctx.textAlign = 'left'
+      ctx.fillText('目标', lx, y)
+    }
     ctx.restore()
   }
 
@@ -1561,20 +1599,18 @@ function createGame(hooks) {
   }
 
   function drawRim() {
-    if (vessel().kind === 'pond' || vessel().kind === 'gourd' || vessel().kind === 'pool' || vessel().kind === 'sink') return
+    if (vessel().kind === 'pond' || vessel().kind === 'gourd' || vessel().kind === 'pool') return
     const box = G.box
     const v = vessel()
     const kind = v.kind
     const cx = box.x + box.w / 2
     const hw = profileHalf(v, 1) * box.w / 2
-    const ry = kind === 'tub'
-      ? Math.max(8, Math.min(18, box.h * 0.16))
-      : Math.max(5, Math.min(12, box.w * 0.048))
+    const ry = Math.max(4, hw * RIM_TILT)
     ctx.save()
-    ctx.fillStyle = kind === 'pool'
-      ? 'rgba(236, 248, 250, 0.92)'
-      : kind === 'tub'
-        ? 'rgba(255, 252, 248, 0.96)'
+    ctx.fillStyle = kind === 'tub'
+      ? 'rgba(255, 252, 248, 0.96)'
+      : kind === 'sink'
+        ? 'rgba(236, 240, 243, 0.96)'
         : 'rgba(255, 255, 255, 0.78)'
     oval(cx, box.y + 1.5, hw, ry)
     ctx.fill()
@@ -1585,10 +1621,8 @@ function createGame(hooks) {
     if (kind === 'mug') inner = 'rgba(214, 196, 168, 0.92)'
     if (kind === 'pitcher') inner = 'rgba(226, 214, 192, 0.9)'
     if (kind === 'bucket') inner = 'rgba(118, 128, 136, 0.7)'
-    if (kind === 'sink') inner = 'rgba(176, 184, 190, 0.55)'
     if (kind === 'tub') inner = 'rgba(228, 220, 210, 0.8)'
-    if (kind === 'gourd') inner = 'rgba(196, 140, 58, 0.9)'
-    if (kind === 'pool') inner = 'rgba(110, 186, 196, 0.55)'
+    if (kind === 'sink') inner = 'rgba(150, 160, 168, 0.8)'
     ctx.fillStyle = inner
     oval(cx, box.y + 3, hw * 0.86, ry * 0.62)
     ctx.fill()
@@ -1654,20 +1688,22 @@ function createGame(hooks) {
     const cx = box.x + box.w / 2
     if (kind === 'sink') {
       const fx = box.x + box.w * 0.76
-      const deckY = box.y - 8
+      // 盆口越宽，后沿越高：台面和水龙头跟着抬高，别被盆口挡住
+      const rise = Math.max(0, Math.max(4, box.w / 2 * RIM_TILT) - 13)
+      const deckY = box.y - 8 - rise
       ctx.save()
-      const deck = ctx.createLinearGradient(0, box.y - 22, 0, box.y + 6)
+      const deck = ctx.createLinearGradient(0, box.y - 22 - rise, 0, box.y + 6)
       deck.addColorStop(0, '#f6f1e7')
       deck.addColorStop(0.7, '#e6dfd2')
       deck.addColorStop(1, '#d2cbbd')
       ctx.fillStyle = deck
       ctx.strokeStyle = 'rgba(43,40,35,.48)'
       ctx.lineWidth = 1.8
-      roundRectPath(box.x - 18, box.y - 20, box.w + 36, 26, 7)
+      roundRectPath(box.x - 18, box.y - 20 - rise, box.w + 36, 26, 7)
       ctx.fill()
       ctx.stroke()
       ctx.fillStyle = 'rgba(255,255,255,.28)'
-      roundRectPath(box.x - 12, box.y - 17, box.w + 24, 6, 3)
+      roundRectPath(box.x - 12, box.y - 17 - rise, box.w + 24, 6, 3)
       ctx.fill()
       ctx.lineCap = 'round'
       ctx.lineJoin = 'round'
@@ -1735,8 +1771,6 @@ function createGame(hooks) {
       ctx.restore()
     }
     if (kind === 'tub') {
-      const fx = box.x + box.w * 0.78
-      const fy = box.y + 2
       const foot = tubFootH(box)
       ctx.save()
       ctx.strokeStyle = 'rgba(43,40,35,.42)'
@@ -1759,38 +1793,6 @@ function createGame(hooks) {
         ctx.stroke()
         ctx.fillStyle = '#d8cfc4'
       }
-      ctx.fillStyle = '#c8c3ba'
-      ctx.strokeStyle = 'rgba(43,40,35,.5)'
-      ctx.lineWidth = 1.6
-      oval(fx, fy - 2, 15, 6.5)
-      ctx.fill()
-      ctx.stroke()
-      ctx.strokeStyle = '#8f8a82'
-      ctx.lineWidth = 7
-      ctx.lineCap = 'round'
-      ctx.beginPath()
-      ctx.moveTo(fx, fy - 6)
-      ctx.bezierCurveTo(fx + 1, fy - 34, fx - 26, fy - 40, fx - 38, fy - 10)
-      ctx.stroke()
-      ctx.strokeStyle = '#d4cfc6'
-      ctx.lineWidth = 3.2
-      ctx.beginPath()
-      ctx.moveTo(fx, fy - 6)
-      ctx.bezierCurveTo(fx + 1, fy - 34, fx - 26, fy - 40, fx - 38, fy - 10)
-      ctx.stroke()
-      ctx.fillStyle = '#6a655e'
-      oval(fx - 38, fy - 9, 6.2, 4.4)
-      ctx.fill()
-      ctx.fillStyle = '#c4552f'
-      oval(fx - 11, fy - 5, 5.2, 5.2)
-      ctx.fill()
-      ctx.strokeStyle = 'rgba(43,40,35,.45)'
-      ctx.lineWidth = 1.2
-      ctx.stroke()
-      ctx.fillStyle = '#5cb8dd'
-      oval(fx + 11, fy - 5, 5.2, 5.2)
-      ctx.fill()
-      ctx.stroke()
       ctx.restore()
     }
     if (kind === 'pool') {
@@ -1872,7 +1874,6 @@ function createGame(hooks) {
     const kind = v.kind || 'glass'
     const cx = box.x + box.w / 2
     const top = box.y
-    const hw = profileHalf(v, 1) * box.w / 2
     if (kind === 'mug') {
       const y1 = box.y + box.h * 0.26
       const y2 = box.y + box.h * 0.68
@@ -1917,19 +1918,6 @@ function createGame(hooks) {
       ctx.fillStyle = 'rgba(40, 30, 20, 0.28)'
       oval(sx + 18, sy - 8, 4.5, 3)
       ctx.fill()
-      ctx.fillStyle = '#b8c0c8'
-      oval(cx, top + 2, hw + 4, 7)
-      ctx.fill()
-      ctx.stroke()
-      ctx.fillStyle = '#dfe4ea'
-      oval(cx, top - 1, hw * 0.72, 4.5)
-      ctx.fill()
-      ctx.fillStyle = '#c4552f'
-      oval(cx, top - 7, 7, 5.5)
-      ctx.fill()
-      ctx.fillStyle = '#e07a4d'
-      oval(cx - 1.5, top - 8.5, 2.4, 1.6)
-      ctx.fill()
       ctx.restore()
     }
     if (kind === 'snifter') {
@@ -1938,21 +1926,23 @@ function createGame(hooks) {
       const joinW = Math.max(4, profileHalf(v, 0) * box.w * 0.55)
       const stemW = Math.max(3.2, box.w * 0.034)
       const footR = Math.max(18, box.w * 0.3)
+      // 杯脚从杯底外沿起笔，不压进杯底
+      const stemTop = botY + 1
       ctx.save()
       ctx.fillStyle = 'rgba(232, 242, 246, 0.92)'
       ctx.strokeStyle = 'rgba(43,40,35,.48)'
       ctx.lineWidth = 1.5
       ctx.beginPath()
-      ctx.moveTo(cx - joinW, botY - 6)
-      ctx.lineTo(cx + joinW, botY - 6)
+      ctx.moveTo(cx - joinW, stemTop)
+      ctx.lineTo(cx + joinW, stemTop)
       ctx.lineTo(cx + stemW * 0.5, botY + stemH)
       ctx.lineTo(cx - stemW * 0.5, botY + stemH)
       ctx.closePath()
       ctx.fill()
       ctx.beginPath()
-      ctx.moveTo(cx - joinW, botY - 6)
+      ctx.moveTo(cx - joinW, stemTop)
       ctx.lineTo(cx - stemW * 0.5, botY + stemH)
-      ctx.moveTo(cx + joinW, botY - 6)
+      ctx.moveTo(cx + joinW, stemTop)
       ctx.lineTo(cx + stemW * 0.5, botY + stemH)
       ctx.stroke()
       oval(cx, botY + stemH + 1, footR, Math.max(4.8, box.w * 0.048))
@@ -1966,26 +1956,16 @@ function createGame(hooks) {
     if (kind === 'gourd') {
       const g = gourdGeom()
       ctx.save()
-      ctx.strokeStyle = '#6a3410'
-      ctx.lineWidth = Math.max(3.2, box.w * 0.036)
-      oval(g.cx, g.wy, Math.max(5, g.hh + 1), 3)
-      ctx.stroke()
-      ctx.strokeStyle = '#c47a28'
-      ctx.lineWidth = Math.max(1.4, box.w * 0.014)
-      oval(g.cx, g.wy - 1, Math.max(4, g.hh), 2)
-      ctx.stroke()
-      const ry = Math.max(4.2, g.mouthR * 0.42)
+      // 瓶口和其他容器一样略带俯视：只露出一点内壁，不能看到整个脖子截面
+      const ry = Math.max(2.4, g.mouthR * RIM_TILT)
       ctx.fillStyle = '#c48a30'
       oval(g.cx, g.top + 1.5, g.mouthR + 1.2, ry)
       ctx.fill()
       ctx.strokeStyle = 'rgba(43,40,35,.55)'
       ctx.lineWidth = 1.6
       ctx.stroke()
-      ctx.fillStyle = 'rgba(255, 224, 150, 0.45)'
-      oval(g.cx - g.mouthR * 0.22, g.top + 0.4, g.mouthR * 0.32, ry * 0.32)
-      ctx.fill()
       ctx.fillStyle = 'rgba(72, 38, 10, 0.72)'
-      oval(g.cx, g.top + 2.4, g.mouthR * 0.68, ry * 0.52)
+      oval(g.cx, g.top + 2.2, g.mouthR * 0.7, ry * 0.55)
       ctx.fill()
       ctx.restore()
     }
@@ -2014,36 +1994,75 @@ function createGame(hooks) {
       ctx.restore()
     }
     if (kind === 'bucket') {
-      const left = box.x + box.w * 0.18
-      const right = box.x + box.w * 0.82
+      // 提手从桶口两侧的耳扣拱起，弧顶高出桶口后沿，不再横在桶口里
+      const left = box.x + 3
+      const right = box.x + box.w - 3
+      const base = top + 2
+      const lift = Math.max(16, Math.min(30, box.w * 0.1))
+      const ctrl = base - lift * 2
       ctx.save()
       ctx.strokeStyle = '#5c656d'
       ctx.lineWidth = Math.max(5, box.w * 0.034)
       ctx.lineCap = 'round'
       ctx.beginPath()
-      ctx.moveTo(left, top + 6)
-      ctx.quadraticCurveTo(cx, top - 22, right, top + 6)
+      ctx.moveTo(left, base)
+      ctx.quadraticCurveTo(cx, ctrl, right, base)
       ctx.stroke()
       ctx.strokeStyle = '#c5ced4'
       ctx.lineWidth = Math.max(2, box.w * 0.014)
       ctx.beginPath()
-      ctx.moveTo(left, top + 5)
-      ctx.quadraticCurveTo(cx, top - 24, right, top + 5)
+      ctx.moveTo(left, base - 1)
+      ctx.quadraticCurveTo(cx, ctrl - 2, right, base - 1)
       ctx.stroke()
       ctx.fillStyle = '#7a848c'
-      oval(left, top + 7, 5, 4)
+      oval(left, base + 1, 5, 4)
       ctx.fill()
-      oval(right, top + 7, 5, 4)
+      oval(right, base + 1, 5, 4)
       ctx.fill()
       ctx.fillStyle = '#d2d8de'
-      oval(left - 1, top + 6, 1.6, 1.2)
+      oval(left - 1, base, 1.6, 1.2)
       ctx.fill()
-      oval(right - 1, top + 6, 1.6, 1.2)
+      oval(right - 1, base, 1.6, 1.2)
       ctx.fill()
       ctx.restore()
     }
     if (kind === 'tub') {
       ctx.save()
+      // 水龙头立在缸口后沿上（画在缸口之后），红蓝旋钮才看得见
+      const fx = box.x + box.w * 0.78
+      const fy = box.y + 1.5 - Math.max(4, box.w / 2 * RIM_TILT) * 0.72
+      ctx.fillStyle = '#c8c3ba'
+      ctx.strokeStyle = 'rgba(43,40,35,.5)'
+      ctx.lineWidth = 1.6
+      oval(fx, fy, 15, 6.5)
+      ctx.fill()
+      ctx.stroke()
+      ctx.strokeStyle = '#8f8a82'
+      ctx.lineWidth = 7
+      ctx.lineCap = 'round'
+      ctx.beginPath()
+      ctx.moveTo(fx, fy - 4)
+      ctx.bezierCurveTo(fx + 1, fy - 32, fx - 26, fy - 38, fx - 38, fy + 6)
+      ctx.stroke()
+      ctx.strokeStyle = '#d4cfc6'
+      ctx.lineWidth = 3.2
+      ctx.beginPath()
+      ctx.moveTo(fx, fy - 4)
+      ctx.bezierCurveTo(fx + 1, fy - 32, fx - 26, fy - 38, fx - 38, fy + 6)
+      ctx.stroke()
+      ctx.fillStyle = '#6a655e'
+      oval(fx - 38, fy + 7, 6.2, 4.4)
+      ctx.fill()
+      ctx.fillStyle = '#c4552f'
+      oval(fx - 11, fy - 1, 5.2, 5.2)
+      ctx.fill()
+      ctx.strokeStyle = 'rgba(43,40,35,.45)'
+      ctx.lineWidth = 1.2
+      ctx.stroke()
+      ctx.fillStyle = '#5cb8dd'
+      oval(fx + 11, fy - 1, 5.2, 5.2)
+      ctx.fill()
+      ctx.stroke()
       ctx.fillStyle = '#c2bbb2'
       ctx.strokeStyle = 'rgba(43,40,35,.42)'
       ctx.lineWidth = 1.3
@@ -2060,36 +2079,18 @@ function createGame(hooks) {
     }
     if (kind === 'sink') {
       ctx.save()
+      // 只画溢水口，在盆口内圈（后壁）上。出水口在盆底，盆壁不透明、略带俯视也看不到，不画
+      const oy = box.y + 3 - Math.max(4, box.w / 2 * RIM_TILT) * 0.62 * 0.3
+      const ox = box.x + box.w * 0.86
       ctx.fillStyle = '#c5ced4'
       ctx.strokeStyle = 'rgba(43,40,35,.4)'
       ctx.lineWidth = 1.3
-      oval(box.x + box.w * 0.86, box.y + box.h * 0.18, 5, 6)
+      oval(ox, oy, 4.6, 3.4)
       ctx.fill()
       ctx.stroke()
       ctx.fillStyle = '#5c646c'
-      oval(box.x + box.w * 0.86, box.y + box.h * 0.18, 2.2, 2.8)
+      oval(ox, oy, 2, 1.5)
       ctx.fill()
-      const dy = box.y + box.h * 0.78
-      ctx.fillStyle = '#8b939c'
-      oval(cx, dy, 13, 7)
-      ctx.fill()
-      ctx.strokeStyle = 'rgba(43,40,35,.45)'
-      ctx.lineWidth = 1.4
-      ctx.stroke()
-      ctx.fillStyle = '#5a626a'
-      oval(cx, dy, 7.5, 4)
-      ctx.fill()
-      ctx.fillStyle = '#2f3438'
-      oval(cx, dy, 3.2, 1.8)
-      ctx.fill()
-      ctx.strokeStyle = 'rgba(230,236,240,.7)'
-      ctx.lineWidth = 1.1
-      ctx.beginPath()
-      ctx.moveTo(cx - 8, dy)
-      ctx.lineTo(cx + 8, dy)
-      ctx.moveTo(cx, dy - 4.5)
-      ctx.lineTo(cx, dy + 4.5)
-      ctx.stroke()
       ctx.restore()
     }
     if (kind === 'pond') {
@@ -2194,7 +2195,8 @@ function createGame(hooks) {
       ctx.font = '700 12px sans-serif'
       ctx.textAlign = 'left'
       ctx.textBaseline = 'middle'
-      ctx.fillText('1.4m', box.x + 12, box.y + box.h * 0.52)
+      // 放在左下角：目标线只会落在 28%～64% 高度之间，不会压到标注
+      ctx.fillText('1.4m', box.x + 12, box.y + box.h * 0.86)
       ctx.restore()
       ctx.save()
       ctx.lineCap = 'round'
@@ -3032,7 +3034,8 @@ function createGame(hooks) {
       const by = Math.max(6, box.y - gapAbove - bh)
       const px = mouthX
       const armY = by + bh - 20
-      const spoutY = box.y - 24
+      // 水桶的提手拱在桶口正中，出水口要再高一点，别顶在提手上
+      const spoutY = box.y - 24 - (v.kind === 'bucket' ? 20 : 0)
       ctx.save()
       ctx.fillStyle = '#d8d0c4'
       roundRectPath(bx, by + bh - 14, bw + 12, 16, 5)
