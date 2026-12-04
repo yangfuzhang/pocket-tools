@@ -16,6 +16,26 @@ function pad(value) {
   return (value < 10 ? '0' : '') + value
 }
 
+// 倒水声的调音参数
+const POUR = {
+  level: 1.3, // 主体音量 = pourGain × level
+  air: 0.06, // 空气感那一层的音量
+  fizz: 0.04, // 汽水泡沫的音量（再乘 liquid.fizz）
+  pitchLo: 0.82, // 空容器时的音高系数
+  pitchHi: 0.55, // 液面升到满时再升高 55%
+  tick: 0.06 // 逐帧回调的最小间隔（秒）
+}
+
+function rampTo(param, value, now, dur) {
+  if (param.linearRampToValueAtTime) param.linearRampToValueAtTime(value, now + dur)
+  else param.value = value
+}
+
+function glideTo(param, value, now, tc) {
+  if (param.setTargetAtTime) param.setTargetAtTime(value, now, tc)
+  else param.value = value
+}
+
 Page({
   data: {
     view: 'home',
@@ -501,7 +521,7 @@ Page({
       const buffer = ctx.createBuffer(1, duration, ctx.sampleRate)
       const data = buffer.getChannelData(0)
       for (let i = 0; i < duration; i++) data[i] = Math.random() * 2 - 1
-      this.audio = { ctx, master, buffer, pour: null, fizz: null }
+      this.audio = { ctx, master, buffer, pour: null }
       return this.audio
     } catch (error) {
       this.audio = null
@@ -514,66 +534,104 @@ Page({
     const audio = this.ensureAudio()
     if (!audio) return
     this.pourStop()
-    const src = audio.ctx.createBufferSource()
+    const ctx = audio.ctx
+    const now = ctx.currentTime
+    const level = liquid.pourGain * POUR.level
+    const nodes = []
+    const src = ctx.createBufferSource()
     src.buffer = audio.buffer
     src.loop = true
-    const gain = audio.ctx.createGain()
+    const gain = ctx.createGain()
     gain.gain.value = 0
     let bp = null
-    let lp = null
-    if (audio.ctx.createBiquadFilter) {
-      const hp = audio.ctx.createBiquadFilter()
+    let airBp = null
+    let airGain = null
+    let fizzGain = null
+    if (ctx.createBiquadFilter) {
+      // 主体：带通加低通，3kHz 以上的嘶声滤掉
+      const hp = ctx.createBiquadFilter()
       hp.type = 'highpass'
-      hp.frequency.value = 200
-      bp = audio.ctx.createBiquadFilter()
+      hp.frequency.value = 180
+      bp = ctx.createBiquadFilter()
       bp.type = 'bandpass'
       bp.frequency.value = liquid.pourFreq
-      bp.Q.value = 0.6
-      lp = audio.ctx.createBiquadFilter()
+      bp.Q.value = 1
+      const lp = ctx.createBiquadFilter()
       lp.type = 'lowpass'
-      lp.frequency.value = 2400
-      lp.Q.value = 0.2
+      lp.frequency.value = 3200
+      lp.Q.value = 0
       src.connect(hp)
       hp.connect(bp)
       bp.connect(lp)
       lp.connect(gain)
+      // 空气感：同一段噪声放慢播放（错开相位），只留两倍频附近并封顶，不再是整段白噪声
+      const air = ctx.createBufferSource()
+      air.buffer = audio.buffer
+      air.loop = true
+      if (air.playbackRate) air.playbackRate.value = 0.71
+      airBp = ctx.createBiquadFilter()
+      airBp.type = 'bandpass'
+      airBp.frequency.value = liquid.pourFreq * 2.3
+      airBp.Q.value = 0.9
+      const airLp = ctx.createBiquadFilter()
+      airLp.type = 'lowpass'
+      airLp.frequency.value = 5200
+      airLp.Q.value = 0
+      airGain = ctx.createGain()
+      airGain.gain.value = 0
+      air.connect(airBp)
+      airBp.connect(airLp)
+      airLp.connect(airGain)
+      airGain.connect(audio.master)
+      air.start()
+      nodes.push(air)
     } else {
       src.connect(gain)
     }
     gain.connect(audio.master)
     src.start()
-    const now = audio.ctx.currentTime
-    if (gain.gain.linearRampToValueAtTime) gain.gain.linearRampToValueAtTime(liquid.pourGain, now + 0.08)
-    else gain.gain.value = liquid.pourGain
-    audio.pour = { src, gain, bp, lp, baseFreq: liquid.pourFreq, baseGain: liquid.pourGain, over: 0 }
+    nodes.push(src)
     if (liquid.fizz > 0) {
-      const fizz = audio.ctx.createBufferSource()
+      // 汽水泡沫：3k～9kHz 的窄带嘶声
+      const fizz = ctx.createBufferSource()
       fizz.buffer = audio.buffer
       fizz.loop = true
-      const fizzGain = audio.ctx.createGain()
-      fizzGain.gain.value = liquid.fizz * 0.05
-      fizz.connect(fizzGain)
+      if (fizz.playbackRate) fizz.playbackRate.value = 1.37
+      fizzGain = ctx.createGain()
+      fizzGain.gain.value = 0
+      if (ctx.createBiquadFilter) {
+        const fhp = ctx.createBiquadFilter()
+        fhp.type = 'highpass'
+        fhp.frequency.value = 3000
+        const flp = ctx.createBiquadFilter()
+        flp.type = 'lowpass'
+        flp.frequency.value = 9000
+        flp.Q.value = 0
+        fizz.connect(fhp)
+        fhp.connect(flp)
+        flp.connect(fizzGain)
+      } else {
+        fizz.connect(fizzGain)
+      }
       fizzGain.connect(audio.master)
       fizz.start()
-      audio.fizz = { src: fizz, gain: fizzGain }
-    } else {
-      const edge = audio.ctx.createBufferSource()
-      edge.buffer = audio.buffer
-      edge.loop = true
-      const edgeGain = audio.ctx.createGain()
-      edgeGain.gain.value = 0.07
-      if (audio.ctx.createBiquadFilter) {
-        const edgeHp = audio.ctx.createBiquadFilter()
-        edgeHp.type = 'highpass'
-        edgeHp.frequency.value = 1200
-        edge.connect(edgeHp)
-        edgeHp.connect(edgeGain)
-      } else {
-        edge.connect(edgeGain)
-      }
-      edgeGain.connect(audio.master)
-      edge.start()
-      audio.fizz = { src: edge, gain: edgeGain }
+      nodes.push(fizz)
+    }
+    rampTo(gain.gain, level, now, 0.06)
+    if (airGain) rampTo(airGain.gain, POUR.air, now, 0.08)
+    if (fizzGain) rampTo(fizzGain.gain, liquid.fizz * POUR.fizz, now, 0.12)
+    audio.pour = {
+      nodes: nodes,
+      gain: gain,
+      bp: bp,
+      airBp: airBp,
+      airGain: airGain,
+      fizzGain: fizzGain,
+      baseFreq: liquid.pourFreq,
+      baseGain: level,
+      wob: 1,
+      t0: now,
+      lastT: 0
     }
   },
 
@@ -582,35 +640,35 @@ Page({
     const audio = this.audio
     const pour = audio && audio.pour
     if (!pour) return
-    const over = Math.max(0, Math.min(1, amount))
-    const duck = pour.baseGain * (1 - over * 0.2)
     const now = audio.ctx.currentTime
-    if (pour.gain.gain.linearRampToValueAtTime) pour.gain.gain.linearRampToValueAtTime(duck, now + 0.08)
-    else pour.gain.gain.value = duck
+    if (now - pour.t0 < 0.08 || now - pour.lastT < POUR.tick) return
+    pour.lastT = now
+    const G = this.game && this.game.G
+    const fill = G ? Math.max(0, Math.min(1, G.fill)) : 0.3
+    const over = Math.max(0, Math.min(1, amount))
+    // 液面越高声音越亮：空容器时低沉，快满时升高
+    const freq = pour.baseFreq * (POUR.pitchLo + POUR.pitchHi * fill)
+    if (pour.bp) glideTo(pour.bp.frequency, freq, now, 0.06)
+    if (pour.airBp) glideTo(pour.airBp.frequency, freq * 2.3, now, 0.06)
+    // 响度轻微起伏，越过目标线后略收
+    pour.wob = Math.max(0.84, Math.min(1.16, pour.wob + (Math.random() - 0.5) * 0.14))
+    glideTo(pour.gain.gain, pour.baseGain * pour.wob * (1 - over * 0.2), now, 0.05)
   },
 
   pourStop() {
     const audio = this.audio
-    if (!audio) return
+    const pour = audio && audio.pour
+    if (!pour) return
+    audio.pour = null
     const now = audio.ctx.currentTime
-    if (audio.pour) {
-      const pour = audio.pour
-      if (pour.gain.gain.linearRampToValueAtTime) pour.gain.gain.linearRampToValueAtTime(0, now + 0.12)
-      else pour.gain.gain.value = 0
-      setTimeout(() => {
-        try { pour.src.stop() } catch (error) {}
-      }, 220)
-      audio.pour = null
-    }
-    if (audio.fizz) {
-      const fizz = audio.fizz
-      if (fizz.gain.gain.linearRampToValueAtTime) fizz.gain.gain.linearRampToValueAtTime(0, now + 0.2)
-      else fizz.gain.gain.value = 0
-      setTimeout(() => {
-        try { fizz.src.stop() } catch (error) {}
-      }, 260)
-      audio.fizz = null
-    }
+    glideTo(pour.gain.gain, 0, now, 0.035)
+    if (pour.airGain) glideTo(pour.airGain.gain, 0, now, 0.05)
+    if (pour.fizzGain) glideTo(pour.fizzGain.gain, 0, now, 0.06)
+    setTimeout(() => {
+      for (let i = 0; i < pour.nodes.length; i++) {
+        try { pour.nodes[i].stop() } catch (error) {}
+      }
+    }, 360)
   },
 
   foamPop() {
