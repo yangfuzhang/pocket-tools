@@ -714,13 +714,7 @@ Page({
 
   onRandom() {
     engine.randomMelody(this.song)
-    // 速度也一起换了，但面板会关掉、曲谱上又看不到速度，
-    // 顺手报一下这次的值，免得以为速度没跟着变
-    const bpm = this.song.bpm
     this.freshSong()
-    if (typeof wx !== 'undefined' && wx.showToast) {
-      wx.showToast({ title: '速度 ' + bpm, icon: 'none', duration: 900 })
-    }
   },
 
   // 换了一首新曲子之后：停掉旧播放 → 回到第一页 → 刷新 → 关面板 → 自动开播
