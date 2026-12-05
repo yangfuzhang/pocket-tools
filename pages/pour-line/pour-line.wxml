@@ -108,7 +108,7 @@
         class="pour"
       ></canvas>
     </view>
-    <view class="foot-hint">{{hudPhase === 'pouring' ? '松手即停' : '长按画面开始'}}</view>
+    <view class="foot-hint">{{hudPhase === 'pouring' ? '松手即停' : '长按画面任意位置开始'}}</view>
   </view>
 
   <view class="overlay" wx:elif="{{view === 'result'}}" catchtap="onHome">
