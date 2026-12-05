@@ -1,6 +1,6 @@
 const engine = require('./engine')
 const { createSynth } = require('./synth')
-const { createBoard, COLORS } = require('./grid')
+const { createBoard, COLORS, MUTED } = require('./grid')
 
 // 行数从 14 改成 13，旧的 80 字符草稿解不出来，换个 key 免得反复读旧值
 const DRAFT_KEY = 'pocket-tools-wuyin-draft-v6'
@@ -88,8 +88,8 @@ Page({
       engine.loadExample(song, 0)
     }
     this.song = song
-    // 记住上一次开着的鼓点音型，一键开关关掉后再打开能恢复
-    this.drumKit = engine.hasDrums(song) ? song.kit : 0
+    // 记住最近用过的鼓点音型：鼓行被清空后再打开开关，用它补回来
+    this.drumKit = song.kit === engine.kitIndexById('off') ? 0 : song.kit
     synth.setInstrument(song.inst)
     this.syncData()
   },
@@ -194,21 +194,23 @@ Page({
     this.board.setPage(this.data.page)
     this.board.setNotes(this.song.notes)
     this.board.setLabels(engine.rowLabels(this.song))
+    this.board.setDrumMuted(!engine.drumsOn(this.song))
     // 暂停中翻页/换布局，播放头要跟着重新落到当前这一页
     if (this.paused) this.board.setPaused(this.pos % engine.STEPS)
     this.queue()
   },
 
   // ---------- 小地图 ----------
-  // 整首曲子缩成一条：每行用自己的颜色点一个点（鼓点也是彩色），黄块标出当前页
+  // 整首曲子缩成一条：每行用自己的颜色点一个点，鼓点关掉时同样变灰，黄块标出当前页
   syncMini() {
     if (!this.song) return
     const total = engine.STEPS
+    const muted = !engine.drumsOn(this.song)
     const dots = []
     for (let r = 0; r < engine.ROWS; r++) {
       const row = this.song.notes[r]
       const drum = r >= engine.MELODY_ROWS
-      const color = COLORS[r].c
+      const color = drum && muted ? MUTED.c : COLORS[r].c
       for (let s = 0; s < total; s++) {
         if (!row[s]) continue
         dots.push({
@@ -402,8 +404,12 @@ Page({
         this.syncMiniWindow(page)
         this.board.setPage(page)
       }
+      // 静音的鼓行不闪：灰着不动，才像「这条轨没在播」
+      const drums = engine.drumsOn(this.song)
       for (let r = 0; r < engine.ROWS; r++) {
-        if (this.song.notes[r][s]) this.board.hit(r, s - page * this.steps)
+        if (!this.song.notes[r][s]) continue
+        if (r >= engine.MELODY_ROWS && !drums) continue
+        this.board.hit(r, s - page * this.steps)
       }
     }
     // 播放头取循环内的位置，否则走满一圈会飞出谱板
@@ -412,13 +418,19 @@ Page({
 
   schedule(step, when, dur) {
     const hz = engine.scale(this.song.mode, this.song.key).hz
+    // 鼓点关掉时只是不发声，音符还在，谱板上显示为灰
+    const drums = engine.drumsOn(this.song)
     for (let r = 0; r < engine.ROWS; r++) {
       if (!this.song.notes[r][step]) continue
-      if (r >= engine.MELODY_ROWS) synth.playDrum(r - engine.MELODY_ROWS, when)
-      else synth.playNote(r, hz[r], when, dur * 1.7)
+      if (r >= engine.MELODY_ROWS) {
+        if (drums) synth.playDrum(r - engine.MELODY_ROWS, when)
+      } else {
+        synth.playNote(r, hz[r], when, dur * 1.7)
+      }
     }
   },
 
+  // 手点鼓行时照常发声：鼓点关着也能听见自己放了什么
   preview(row) {
     if (!synth.ready) return
     const when = synth.now() + 0.005
@@ -497,7 +509,7 @@ Page({
     const song = this.song
     this.setData({
       inst: song.inst,
-      drumOn: engine.hasDrums(song),
+      drumOn: engine.drumsOn(song),
       mode: song.mode,
       key: song.key,
       bpm: song.bpm,
@@ -567,15 +579,15 @@ Page({
     this.preview(engine.MELODY_ROWS - 1)
   },
 
-  // 鼓点一键开关：关掉时记住音型，再按一下原样恢复
+  // 鼓点一键开关：关掉只是静音，音符留在谱板上变灰；再按一下就原样响回来
   onDrumToggle() {
-    const off = engine.kitIndexById('off')
-    if (engine.hasDrums(this.song)) {
-      this.drumKit = this.song.kit
-      engine.applyKit(this.song, off)
+    if (engine.drumsOn(this.song)) {
+      this.song.drums = false
+      if (this.song.kit !== engine.kitIndexById('off')) this.drumKit = this.song.kit
     } else {
-      const kit = this.drumKit === undefined || this.drumKit === off ? 0 : this.drumKit
-      engine.applyKit(this.song, kit)
+      this.song.drums = true
+      // 鼓行被清空过就补一个音型，否则直接开声
+      if (!engine.hasDrums(this.song)) engine.applyKit(this.song, this.drumKit)
     }
     this.syncData()
     this.refresh()

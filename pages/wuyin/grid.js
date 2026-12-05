@@ -24,6 +24,17 @@ const COLORS = [
   { c: '#2AC6DD', d: '#0FA0B6', t: '#0B8CA0' }
 ]
 
+// 鼓点关掉时整片鼓行用这套灰：跟按钮的「关」样式同一个灰度，一眼看出是「有、但没响」
+const MUTED = { c: '#D9D0BE', d: '#BCB19B', t: '#B5ADA0' }
+
+// 鼓面的脉冲：比积木的弹簧快、更阻尼，敲一下就收，不拖泥带水
+const PULSE_K = 300
+const PULSE_C = 15
+// 敲一下给的速度：峰值约 +12%，在手机上看得清又不会跳格子
+const PULSE_V = 4.6
+// 波纹从圆心扩散出去的时间，超过就删掉
+const RING_MS = 260
+
 function roundRect(ctx, x, y, w, h, r) {
   const radius = Math.max(0, Math.min(r, w / 2, h / 2))
   ctx.beginPath()
@@ -56,6 +67,30 @@ function drawBlock(ctx, x, bottom, w, h, r, color, sx, sy) {
   ctx.restore()
 }
 
+// 鼓：画成「鼓面」圆片，跟旋律的方块积木在轮廓上就分开，颜色只负责区分是哪一种鼓。
+// 缩放从圆心出发：敲一下鼓皮是整片涨缩，而不是像积木那样踩在底边上跳。
+function drawDisc(ctx, x, cy, r, color, scale) {
+  ctx.save()
+  if (scale !== 1) {
+    ctx.translate(x, cy)
+    ctx.scale(scale, scale)
+    ctx.translate(-x, -cy)
+  }
+  ctx.beginPath()
+  ctx.arc(x, cy, r, 0, Math.PI * 2)
+  ctx.fillStyle = color.c
+  ctx.fill()
+  ctx.lineWidth = 2
+  ctx.strokeStyle = color.d
+  ctx.stroke()
+  // 中间一圈浅色，像鼓皮
+  ctx.beginPath()
+  ctx.arc(x, cy, r * 0.42, 0, Math.PI * 2)
+  ctx.fillStyle = 'rgba(255,255,255,.55)'
+  ctx.fill()
+  ctx.restore()
+}
+
 function createBoard(ctx) {
   let W = 0
   let H = 0
@@ -68,8 +103,12 @@ function createBoard(ctx) {
   let head = 0
   let pressKey = -1
   let lastT = 0
+  let clock = 0
   let animating = false
-  const springs = {}
+  let drumMuted = false
+  const springs = {} // 积木：底边锚点的挤压拉伸
+  const pulses = {} // 鼓面：中心缩放的脉冲（p 为缩放增量）
+  const rings = {} // 鼓面：敲下去向外扩散的波纹
 
   function metrics() {
     const padL = 48
@@ -110,11 +149,37 @@ function createBoard(ctx) {
     return active
   }
 
+  // 鼓面脉冲：一维弹簧，值就是「比 1 大多少」
+  function stepPulses(dt) {
+    let active = false
+    for (const key in pulses) {
+      const p = pulses[key]
+      const acc = -PULSE_K * p.p - PULSE_C * p.v
+      p.v += acc * dt
+      p.p += p.v * dt
+      if (Math.abs(p.p) < 0.002 && Math.abs(p.v) < 0.02) delete pulses[key]
+      else active = true
+    }
+    return active
+  }
+
+  // 清掉过期的波纹；返回是否还有在扩散的
+  function stepRings(nowMs) {
+    let live = false
+    for (const key in rings) {
+      if (nowMs - rings[key].t0 >= RING_MS) delete rings[key]
+      else live = true
+    }
+    return live
+  }
+
   function draw(nowMs) {
     if (!W || !H) return
     const dt = Math.min(0.033, Math.max(0, (nowMs - lastT) / 1000))
     lastT = nowMs
-    animating = stepSprings(dt) || playing
+    clock = nowMs
+    const rippling = stepRings(nowMs)
+    animating = stepSprings(dt) || stepPulses(dt) || rippling || playing
     const m = metrics()
     ctx.clearRect(0, 0, W, H)
 
@@ -149,7 +214,7 @@ function createBoard(ctx) {
       const label = labels[r]
       const text = label && label.text !== undefined ? label.text : (label || '')
       const y = rowY(m, r) + 0.5
-      ctx.fillStyle = COLORS[r].t
+      ctx.fillStyle = r >= MELODY && drumMuted ? MUTED.t : COLORS[r].t
       ctx.fillText(text, labelX, y)
       if (label && label.low) {
         ctx.beginPath()
@@ -158,11 +223,14 @@ function createBoard(ctx) {
       }
     }
 
-    // 洞洞和积木
+    // 洞洞、积木（旋律）和鼓面圆片（鼓）
     const bw = Math.max(7, Math.min(m.colW - 4, m.rowH * 1.25))
     const bh = Math.max(7, m.rowH * 0.78)
+    // 鼓面直径跟积木同高，保证两种块的视觉重量接近
+    const drumR = Math.max(6, Math.min(bw, bh) * 0.52)
     for (let r = 0; r < ROWS; r++) {
       const y = rowY(m, r)
+      const drum = r >= MELODY
       for (let c = 0; c < steps; c++) {
         const x = colX(m, c)
         if (!notes || !notes[r][page * steps + c]) {
@@ -173,6 +241,15 @@ function createBoard(ctx) {
           continue
         }
         const key = keyOf(r, c)
+        const color = drum && drumMuted ? MUTED : COLORS[r]
+        if (drum) {
+          // 鼓面：圆形从圆心涨缩，按住时略微收紧（像指头按在鼓皮上）
+          const p = pulses[key]
+          let scale = 1 + (p ? p.p : 0)
+          if (pressKey === key) scale *= 0.9
+          drawDisc(ctx, x, y, drumR, color, scale)
+          continue
+        }
         let sx = 1
         let sy = 1
         let bottom = y + bh / 2
@@ -186,8 +263,24 @@ function createBoard(ctx) {
           sy *= 0.9
           bottom += 2.5
         }
-        drawBlock(ctx, x, bottom, bw, bh, 6, COLORS[r], sx, sy)
+        drawBlock(ctx, x, bottom, bw, bh, 6, color, sx, sy)
       }
+    }
+
+    // 敲鼓的波纹：画在圆片上面一圈，扩出去同时淡掉
+    for (const key in rings) {
+      const t = (nowMs - rings[key].t0) / RING_MS
+      if (t < 0 || t >= 1) continue
+      const r = Math.floor(key / STEPS)
+      const c = key - r * STEPS
+      ctx.save()
+      ctx.globalAlpha = 0.45 * (1 - t) * (1 - t)
+      ctx.strokeStyle = r >= MELODY && drumMuted ? MUTED.d : COLORS[r].d
+      ctx.lineWidth = 2.6 - 2 * t
+      ctx.beginPath()
+      ctx.arc(colX(m, c), rowY(m, r), drumR * (1 + 0.6 * t), 0, Math.PI * 2)
+      ctx.stroke()
+      ctx.restore()
     }
 
     // 小球：播放时在上面弹，暂停时停在半空不动
@@ -213,9 +306,17 @@ function createBoard(ctx) {
     setPage(p) {
       page = p || 0
       pressKey = -1
+      // 翻页后同名的格子是别的音符了，进行中的形变/波纹必须清掉，否则会画在错的位置
+      for (const key in springs) delete springs[key]
+      for (const key in pulses) delete pulses[key]
+      for (const key in rings) delete rings[key]
     },
     setNotes(next) {
       notes = next
+    },
+    // 鼓点关掉时把鼓行画成灰的，音符不隐藏：能看见自己的鼓点，随时可以再打开
+    setDrumMuted(on) {
+      drumMuted = !!on
     },
     setLabels(next) {
       labels = next || []
@@ -251,10 +352,24 @@ function createBoard(ctx) {
       pressKey = -1
     },
     born(r, c) {
-      springs[keyOf(r, c)] = { sx: 1.35, sy: 0.25, vx: 0, vy: 0 }
+      const key = keyOf(r, c)
+      if (r >= MELODY) {
+        // 鼓：从中心胀出来一点点，像刚放上去被「放」进格子
+        pulses[key] = { p: 0.18, v: 0 }
+        return
+      }
+      springs[key] = { sx: 1.35, sy: 0.25, vx: 0, vy: 0 }
     },
     hit(r, c) {
       const key = keyOf(r, c)
+      if (r >= MELODY) {
+        // 鼓：整片涨一下 + 一圈波纹，比底边弹跳更像敲鼓皮
+        const p = pulses[key]
+        if (p) p.v += PULSE_V
+        else pulses[key] = { p: 0, v: PULSE_V }
+        rings[key] = { t0: clock }
+        return
+      }
       const s = springs[key]
       if (s) {
         s.vx += 1.3
@@ -269,6 +384,7 @@ function createBoard(ctx) {
 
 module.exports = {
   COLORS,
+  MUTED,
   FONT,
   createBoard,
   roundRect

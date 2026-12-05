@@ -119,7 +119,7 @@ function emptyNotes() {
 }
 
 function createSong() {
-  return { v: 1, inst: 0, kit: 0, mode: 0, key: 0, bpm: DEFAULT_BPM, notes: emptyNotes() }
+  return { v: 1, inst: 0, kit: 0, drums: true, mode: 0, key: 0, bpm: DEFAULT_BPM, notes: emptyNotes() }
 }
 
 function cloneSong(song) {
@@ -127,6 +127,7 @@ function cloneSong(song) {
     v: 1,
     inst: song.inst,
     kit: song.kit,
+    drums: song.drums !== false,
     mode: song.mode,
     key: song.key,
     bpm: song.bpm,
@@ -146,6 +147,10 @@ function sanitize(raw) {
   const song = createSong()
   song.inst = clampInt(raw.inst, 0, INSTRUMENTS.length - 1, 0)
   song.kit = clampInt(raw.kit, 0, KITS.length - 1, 0)
+  // 鼓点开关只记「想不想听」，音符留着：关掉时谱板上还能看见自己的鼓点
+  song.drums = raw.drums !== false
+  // 旧版把「关」当成一种空音型存，这里还原成静音
+  if (song.kit === kitIndexById('off')) song.drums = false
   song.mode = clampInt(raw.mode, 0, MODES.length - 1, 0)
   song.key = clampInt(raw.key, 0, KEYS.length - 1, 0)
   song.bpm = clampInt(raw.bpm, BPM_MIN, BPM_MAX, DEFAULT_BPM)
@@ -189,6 +194,8 @@ function rowLabels(song) {
 function applyKit(song, kitIndex) {
   const kit = KITS[clampInt(kitIndex, 0, KITS.length - 1, 0)]
   song.kit = KITS.indexOf(kit)
+  // 换音型＝想听鼓，顺手把鼓点打开
+  song.drums = kit.id !== 'off'
   for (let i = 0; i < DRUMS.length; i++) {
     const pattern = kit.rows[i]
     for (let s = 0; s < STEPS; s++) song.notes[MELODY_ROWS + i][s] = pattern.charAt(s) === 'x'
@@ -203,6 +210,7 @@ function clearMelody(song) {
 
 function clearAll(song) {
   for (let r = 0; r < ROWS; r++) for (let s = 0; s < STEPS; s++) song.notes[r][s] = false
+  song.drums = false
   return song
 }
 
@@ -222,6 +230,11 @@ function hasDrums(song) {
     for (let s = 0; s < STEPS; s++) if (song.notes[r][s]) return true
   }
   return false
+}
+
+// 鼓点「响不响」：既要开着，也得真的有音符，否则按钮亮着却没声音
+function drumsOn(song) {
+  return song.drums !== false && hasDrums(song)
 }
 
 function loadExample(song, exampleIndex) {
@@ -265,6 +278,7 @@ function randomKit(song, rand) {
     for (let s = 0; s < STEPS_PER_BAR; s += 2) hat[base + s] = rnd() < 0.85
   }
   song.kit = kitIndexById('pop')
+  song.drums = true
   return song
 }
 
@@ -337,7 +351,8 @@ function encode(song) {
   const bytes = [
     1 | ((song.inst & 15) << 4),
     (song.kit & 15) | ((song.mode & 15) << 4),
-    song.key & 15,
+    // 高半字节第 4 位：1 = 鼓点静音（旧代码这一位是 0，正好解成「开着」）
+    (song.key & 15) | (song.drums === false ? 16 : 0),
     song.bpm & 255
   ]
   let acc = 0
@@ -366,7 +381,8 @@ function decode(code) {
     inst: bytes[0] >> 4,
     kit: bytes[1] & 15,
     mode: bytes[1] >> 4,
-    key: bytes[2],
+    key: bytes[2] & 15,
+    drums: (bytes[2] & 16) === 0,
     bpm: bytes[3],
     notes: emptyNotes()
   }
@@ -406,6 +422,7 @@ module.exports = {
   rowLabels,
   applyKit,
   hasDrums,
+  drumsOn,
   kitIndexById,
   clearMelody,
   clearAll,
