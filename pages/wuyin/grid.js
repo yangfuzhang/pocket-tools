@@ -102,6 +102,7 @@ function createBoard(ctx) {
   let paused = false
   let head = 0
   let pressKey = -1
+  let labelRow = -1 // 按住的行名；-1 表示没按
   let lastT = 0
   let clock = 0
   let animating = false
@@ -203,13 +204,23 @@ function createBoard(ctx) {
       ctx.fill()
     }
 
-    // 行名：低八度在文字下方点一个小点，跟简谱的八度记号一致
+    // 行名：低八度在文字下方点一个小点，跟简谱的八度记号一致。
+    // 按住行名可以试听这一行，所以按下时给个胶囊形的高亮，让人知道点中了。
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.font = '800 11px ' + FONT
     const labelX = m.padL * 0.5
     const dotR = Math.max(1, Math.min(1.6, m.rowH * 0.055))
     const dotY = Math.min(7.2, m.rowH * 0.33)
+    if (labelRow >= 0) {
+      const c = labelRow >= MELODY && drumMuted ? MUTED : COLORS[labelRow]
+      const y = rowY(m, labelRow)
+      ctx.fillStyle = c.c
+      ctx.globalAlpha = 0.22
+      roundRect(ctx, 2, y - m.rowH * 0.4, m.padL - 8, m.rowH * 0.8, m.rowH * 0.4)
+      ctx.fill()
+      ctx.globalAlpha = 1
+    }
     for (let r = 0; r < ROWS; r++) {
       const label = labels[r]
       const text = label && label.text !== undefined ? label.text : (label || '')
@@ -345,11 +356,27 @@ function createBoard(ctx) {
       }
       return null
     },
+    // 触摸坐标 → 行名（谱板左侧那一列）；不在行名区返回 -1
+    labelAt(x, y) {
+      const m = metrics()
+      if (x < 0 || x > m.padL - 4) return -1
+      for (let r = 0; r < ROWS; r++) {
+        if (Math.abs(y - rowY(m, r)) <= m.rowH / 2) return r
+      }
+      return -1
+    },
+    setLabelRow(r) {
+      if (labelRow === r) return
+      labelRow = r
+      // 播放时主循环自己在跑；没在播放就手动补一帧，高亮才马上出现/消失
+      if (!animating && ctx && W && H) draw(clock)
+    },
     press(r, c) {
       pressKey = keyOf(r, c)
     },
     release() {
       pressKey = -1
+      labelRow = -1
     },
     born(r, c) {
       const key = keyOf(r, c)

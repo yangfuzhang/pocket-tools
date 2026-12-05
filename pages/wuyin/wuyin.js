@@ -70,6 +70,7 @@ Page({
     this.playing = false
     this.paused = false
     this.frameId = 0
+    this.labelRow = -1
     this.steps = engine.PAGE_STEPS
     this.loopBound = (time) => this.loop(time)
     this.setData(pagePads())
@@ -441,12 +442,13 @@ Page({
     }
   },
 
-  // 手点鼓行时照常发声：鼓点关着也能听见自己放了什么
-  preview(row) {
+  // 手点鼓行时照常发声：鼓点关着也能听见自己放了什么。
+  // 点左侧行名也走这里，dur 给长一点，像试音而不是点一下格子。
+  preview(row, dur) {
     if (!synth.ready) return
     const when = synth.now() + 0.005
     if (row >= engine.MELODY_ROWS) synth.playDrum(row - engine.MELODY_ROWS, when)
-    else synth.playNote(row, engine.scale(this.song.mode, this.song.key).hz[row], when, 0.3)
+    else synth.playNote(row, engine.scale(this.song.mode, this.song.key).hz[row], when, dur || 0.3)
   },
 
   // ---------- 触摸 ----------
@@ -455,6 +457,16 @@ Page({
     synth.ensure()
     const touch = event.touches && event.touches[0]
     if (!touch) return
+    // 左侧行名：试听这一行，不落音
+    const label = this.board.labelAt(touch.x, touch.y)
+    if (label >= 0) {
+      this.stroke = null
+      this.labelRow = label
+      this.board.setLabelRow(label)
+      this.preview(label, 0.7)
+      return
+    }
+    this.labelRow = -1
     const cell = this.board.cellAt(touch.x, touch.y)
     if (!cell) return
     const step = this.data.page * this.steps + cell.c
@@ -465,9 +477,20 @@ Page({
   },
 
   onBoardMove(event) {
-    if (!this.stroke || !this.board) return
+    if (!this.board) return
     const touch = event.touches && event.touches[0]
     if (!touch) return
+    // 按着行名上下滑：滑到哪一行就试听哪一行
+    if (this.labelRow >= 0) {
+      const row = this.board.labelAt(touch.x, touch.y)
+      if (row >= 0 && row !== this.labelRow) {
+        this.labelRow = row
+        this.board.setLabelRow(row)
+        this.preview(row, 0.7)
+      }
+      return
+    }
+    if (!this.stroke) return
     const cell = this.board.cellAt(touch.x, touch.y)
     if (!cell) return
     if (cell.r * engine.STEPS + cell.c === this.stroke.last) return
@@ -477,6 +500,12 @@ Page({
   },
 
   onBoardUp() {
+    if (this.labelRow >= 0) {
+      this.labelRow = -1
+      if (this.board) this.board.release()
+      this.queue()
+      return
+    }
     if (!this.stroke) return
     this.stroke = null
     if (this.board) this.board.release()
