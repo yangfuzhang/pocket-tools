@@ -36,7 +36,12 @@
     </view>
   </view>
 
-  <view class="play" wx:elif="{{view === 'play'}}" bindtouchstart="onDown" bindtouchend="onUp" bindtouchcancel="onUp">
+  <!--
+    只在谱面（.stage 里的 canvas）上按下才开始倒水：顶栏、底部规格条和页脚提示
+    都不接管 touchstart，避免手撑在屏幕上或误碰一下就把当轮机会用掉。
+    touchend / touchcancel 仍留在整个 .play 上，手指划出画布再松手也能停。
+  -->
+  <view class="play" wx:elif="{{view === 'play'}}" bindtouchend="onUp" bindtouchcancel="onUp">
     <view class="hud hud-endless" wx:if="{{endlessHud}}">
       <view class="stat">
         <view class="stat-lbl">分数</view>
@@ -96,14 +101,14 @@
         <view class="dot {{item.on ? 'done' : ''}} {{item.now ? 'now' : ''}} {{item.spill ? 'spill' : ''}}" wx:for="{{dots}}" wx:key="index"></view>
       </view>
     </view>
-    <view class="stage">
+    <view class="stage" bindtouchstart="onDown">
       <canvas
         type="2d"
         id="pour"
         class="pour"
       ></canvas>
     </view>
-    <view class="foot-hint">{{hudPhase === 'pouring' ? '松手即停' : '长按任意位置开始'}}</view>
+    <view class="foot-hint">{{hudPhase === 'pouring' ? '松手即停' : '长按画面开始'}}</view>
   </view>
 
   <view class="overlay" wx:elif="{{view === 'result'}}" catchtap="onHome">
