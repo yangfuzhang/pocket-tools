@@ -5,6 +5,11 @@ Component({
     toolId: {
       type: String,
       value: ''
+    },
+    // 紧凑版：与页面里 36px 高的一排小按钮对齐
+    compact: {
+      type: Boolean,
+      value: false
     }
   },
 

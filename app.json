@@ -8,7 +8,8 @@
     "pages/color-match/color-match",
     "pages/incoming-call/incoming-call",
     "pages/hacker-screen/hacker-screen",
-    "pages/pour-line/pour-line"
+    "pages/pour-line/pour-line",
+    "pages/wuyin/wuyin"
   ],
   "window": {
     "navigationBarBackgroundColor": "#FAF8F2",

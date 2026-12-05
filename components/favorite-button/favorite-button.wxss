@@ -8,6 +8,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   height: 72rpx;
   padding: 0 32rpx;
   border: 3px solid #000000;
@@ -18,6 +19,7 @@
   font-size: 28rpx;
   font-weight: 700;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .btn.on {
@@ -27,4 +29,22 @@
 .btn-hover {
   box-shadow: none;
   transform: translate(4px, 4px);
+}
+
+/* 紧凑版：宽度固定，避免“收藏/已收藏”切换时按钮宽度跳动 */
+.btn.compact {
+  box-sizing: border-box;
+  width: 88px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-width: 2px;
+  border-radius: 9px;
+  box-shadow: 3px 3px 0 #000000;
+  font-size: 13px;
+}
+
+.btn.compact.btn-hover {
+  box-shadow: none;
+  transform: translate(2px, 2px);
 }

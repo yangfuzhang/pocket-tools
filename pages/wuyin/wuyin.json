@@ -1,0 +1,11 @@
+{
+  "navigationBarTitleText": "五音工坊",
+  "navigationBarBackgroundColor": "#FAF8F2",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#FAF8F2",
+  "pageOrientation": "portrait",
+  "disableScroll": true,
+  "usingComponents": {
+    "favorite-button": "/components/favorite-button/favorite-button"
+  }
+}

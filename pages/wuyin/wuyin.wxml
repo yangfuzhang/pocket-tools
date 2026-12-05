@@ -1,0 +1,219 @@
+<view
+  class="page {{landscape ? 'land' : 'port'}}"
+  style="padding-top: {{padT}}px; padding-left: {{padL}}px; padding-right: {{padR}}px; padding-bottom: {{padB}}px;"
+>
+  <view class="stage">
+    <!-- 原生 canvas 层级高于普通 view，弹窗打开时必须卸掉，否则会穿出弹窗 -->
+    <canvas
+      wx:if="{{!panel && !clearAsk}}"
+      type="2d"
+      id="board"
+      class="board"
+      bindtouchstart="onBoardDown"
+      bindtouchmove="onBoardMove"
+      bindtouchend="onBoardUp"
+      bindtouchcancel="onBoardUp"
+    ></canvas>
+  </view>
+
+  <view class="side">
+    <view class="head">
+      <favorite-button class="fav" tool-id="wuyin" compact />
+      <view class="tools">
+        <view class="mini-btn" hover-class="mini-hover" hover-stay-time="60" bindtap="openPanel" data-panel="lib">曲库</view>
+        <view class="mini-btn" hover-class="mini-hover" hover-stay-time="60" bindtap="onRandom">随机旋律</view>
+        <view class="mini-btn clear" hover-class="mini-hover" hover-stay-time="60" bindtap="onClear">清空</view>
+      </view>
+    </view>
+
+    <view class="nav">
+      <view class="tabs">
+        <view
+          wx:for="{{tabs}}"
+          wx:key="*this"
+          class="tab {{index === page ? 'on' : ''}}"
+          data-page="{{index}}"
+          hover-class="tab-hover"
+          hover-stay-time="60"
+          bindtap="onPage"
+        >{{index + 1}}</view>
+      </view>
+
+      <!-- 小地图：整首曲子的缩略图，点哪跳到哪 -->
+      <view class="mini" id="mini" bindtap="onMiniTap">
+        <view class="mini-window" style="left: {{miniLeft}}%; width: {{miniWidth}}%;"></view>
+        <view
+          wx:for="{{miniDots}}"
+          wx:key="id"
+          class="mini-dot {{item.drum ? 'drum' : ''}}"
+          style="left: {{item.x}}%; top: {{item.y}}%; background: {{item.c}};"
+        ></view>
+      </view>
+    </view>
+
+    <view class="dock">
+      <view class="pills">
+        <!-- 只听当前这一页，播到页尾就停；播放或暂停时置灰不可点 -->
+        <view
+          class="pill listen {{playing || paused ? 'off' : ''}}"
+          bindtap="onListenPage"
+          hover-class="{{playing || paused ? 'none' : 'pill-hover'}}"
+          hover-stay-time="70"
+        >听本页</view>
+        <view class="pill" bindtap="openPanel" data-panel="settings" hover-class="pill-hover" hover-stay-time="70">设置</view>
+        <!-- 鼓点一键开关：亮黄＝开，虚线白＝关 -->
+        <view
+          class="pill drum {{drumOn ? 'on' : 'off'}}"
+          bindtap="onDrumToggle"
+          hover-class="pill-hover"
+          hover-stay-time="70"
+        >
+          <view class="led"></view>
+          <text class="pill-label">鼓点</text>
+        </view>
+      </view>
+      <!-- 播放控制：回到开头 · 播放/暂停（正中）· 停止，都只放图标 -->
+      <view class="transport">
+        <view
+          class="tbtn"
+          bindtap="onRestart"
+          hover-class="tbtn-hover"
+          hover-stay-time="70"
+          aria-role="button"
+          aria-label="回到开头"
+        >
+          <view class="ic-rw"><view class="rw-bar"></view><view class="rw-tri"></view></view>
+        </view>
+        <view
+          class="play {{playing ? 'on' : ''}} {{paused ? 'paused' : ''}}"
+          bindtap="onPlay"
+          hover-class="play-hover"
+          hover-stay-time="80"
+          aria-role="button"
+          aria-label="{{playing ? '暂停' : (paused ? '继续' : '播放')}}"
+        >
+          <view class="ic-pause" wx:if="{{playing}}"><view class="bar"></view><view class="bar"></view></view>
+          <view class="ic-go" wx:else></view>
+        </view>
+        <view
+          class="tbtn stop {{playing || paused ? '' : 'off'}}"
+          bindtap="onStop"
+          hover-class="{{playing || paused ? 'tbtn-hover' : 'none'}}"
+          hover-stay-time="70"
+          aria-role="button"
+          aria-label="停止"
+        >
+          <view class="ic-stop"></view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="mask" wx:if="{{panel || clearAsk}}" bindtap="onMask"></view>
+
+  <view class="dialog" wx:if="{{clearAsk}}" catchtap="noop">
+    <text class="dialog-title">清空全部</text>
+    <text class="dialog-desc">全部音符和鼓点都会清掉，这一步不能恢复。</text>
+    <view class="dialog-actions">
+      <view class="dialog-btn ghost" bindtap="closeClearAsk">取消</view>
+      <view class="dialog-btn primary" bindtap="confirmClear">清空</view>
+    </view>
+  </view>
+
+  <view class="sheet" wx:if="{{panel}}" catchtap="noop">
+    <view class="sheet-head">
+      <text class="sheet-title">{{panelTitle}}</text>
+      <view class="sheet-close" bindtap="closePanel">×</view>
+    </view>
+
+    <scroll-view class="sheet-body" scroll-y>
+      <view wx:if="{{panel === 'settings'}}">
+        <view class="inst-wrap">
+          <view class="col">
+            <view class="group">乐器</view>
+            <view class="opts">
+              <view
+                wx:for="{{instruments}}"
+                wx:key="id"
+                class="opt {{index === inst ? 'on' : ''}}"
+                data-index="{{index}}"
+                bindtap="onInst"
+              >
+                <text class="opt-name">{{item.name}}</text>
+                <text class="opt-tip">{{item.tip}}</text>
+              </view>
+            </view>
+          </view>
+          <view class="col">
+            <view class="group">调式</view>
+            <view class="chips">
+              <view
+                wx:for="{{modes}}"
+                wx:key="*this"
+                class="chip {{index === mode ? 'on' : ''}}"
+                data-index="{{index}}"
+                bindtap="onMode"
+              >{{item}}</view>
+            </view>
+            <view class="group">宫音</view>
+            <view class="chips">
+              <view
+                wx:for="{{keys}}"
+                wx:key="*this"
+                class="chip {{index === key ? 'on' : ''}}"
+                data-index="{{index}}"
+                bindtap="onKey"
+              >{{item}}</view>
+            </view>
+          </view>
+        </view>
+
+        <view class="group">速度</view>
+        <view class="tempo">
+          <view
+            class="step {{canDec ? '' : 'off'}}"
+            data-delta="{{0 - bpmStep}}"
+            hover-class="{{canDec ? 'step-hover' : 'none'}}"
+            hover-stay-time="60"
+            catchtouchstart="onBpmDown"
+            catchtouchend="onBpmUp"
+            catchtouchcancel="onBpmUp"
+          >−</view>
+          <view class="tempo-mid">
+            <text class="bpm">{{bpm}}</text>
+            <text class="bpm-unit">BPM</text>
+          </view>
+          <view
+            class="step {{canInc ? '' : 'off'}}"
+            data-delta="{{bpmStep}}"
+            hover-class="{{canInc ? 'step-hover' : 'none'}}"
+            hover-stay-time="60"
+            catchtouchstart="onBpmDown"
+            catchtouchend="onBpmUp"
+            catchtouchcancel="onBpmUp"
+          >+</view>
+        </view>
+        <view class="tempo-hint">{{bpmMin}} – {{bpmMax}} · 按住可连续调整</view>
+      </view>
+
+      <view wx:if="{{panel === 'lib'}}">
+        <view class="group">示例曲</view>
+        <view class="songs">
+          <view
+            wx:for="{{examples}}"
+            wx:key="id"
+            class="song"
+            hover-class="song-hover"
+            hover-stay-time="60"
+            data-index="{{index}}"
+            bindtap="onExample"
+          >
+            <text class="song-name">{{item.name}}</text>
+            <text class="song-tip">{{item.tip}}</text>
+          </view>
+        </view>
+        <view class="lib-note">两个八度：谱板下半部分是低八度，行名下方带一个点。载入时会带上自己的速度和鼓点。</view>
+      </view>
+    </scroll-view>
+  </view>
+</view>

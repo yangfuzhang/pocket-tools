@@ -1,0 +1,932 @@
+page {
+  height: 100%;
+  background: #faf8f2;
+}
+
+.page {
+  display: flex;
+  height: 100%;
+  box-sizing: border-box;
+  background: #faf8f2;
+  color: #000000;
+  font-family: "Yuanti SC", "YouYuan", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+/* ---------- 谱板：neo-brutal 相框 ---------- */
+.stage {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  box-sizing: border-box;
+  padding: 8px;
+  background: #fffdf8;
+  border: 3px solid #2b2a28;
+  border-radius: 16px;
+  box-shadow: 5px 5px 0 #2b2a28;
+}
+
+.board {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #ffffff;
+  border-radius: 10px;
+}
+
+/* ---------- 控制区：小程序 neo-brutal 主题 ---------- */
+.side {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+/* 顶部工具栏：收藏在左，编辑按钮占满右侧一行 */
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.fav {
+  flex: none;
+  align-self: center;
+  padding: 0 !important;
+  justify-content: flex-start !important;
+}
+
+.tools {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 6px;
+}
+
+/* 顶栏放得下三个按钮：各自均分剩余宽度，文字不换行 */
+.mini-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  box-sizing: border-box;
+  height: 36px;
+  line-height: 32px;
+  padding: 0 4px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #000000;
+  background: #ffffff;
+  border: 2px solid #2b2a28;
+  border-radius: 9px;
+  box-shadow: 3px 3px 0 #2b2a28;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.mini-hover {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #2b2a28;
+}
+
+/* 清空不可恢复，用一点暖色和「随机」区分开 */
+.mini-btn.clear {
+  background: #fdecea;
+}
+
+.dock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+/* 播放控制：两侧小圆钮 + 正中的大圆钮，左右等宽所以播放键一定在正中 */
+.transport {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex: none;
+}
+
+/* 回到开头 / 停止：白底小圆钮 */
+.tbtn {
+  box-sizing: border-box;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border: 2px solid #2b2a28;
+  border-radius: 50%;
+  box-shadow: 3px 3px 0 #2b2a28;
+}
+
+.tbtn-hover {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #2b2a28;
+}
+
+/* 没在播（也没暂停）时停止键置灰 */
+.tbtn.off {
+  background: #f5f0e6;
+  border-style: dashed;
+  border-color: #cfc5b2;
+  box-shadow: 3px 3px 0 #d9cfbc;
+}
+
+/* 回到开头：竖线 + 朝左的三角 */
+.ic-rw {
+  display: flex;
+  align-items: center;
+}
+
+.rw-bar {
+  width: 3px;
+  height: 12px;
+  border-radius: 1px;
+  background: #2b2a28;
+}
+
+.rw-tri {
+  width: 0;
+  height: 0;
+  margin-left: 2px;
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+  border-right: 8px solid #2b2a28;
+}
+
+.ic-stop {
+  width: 13px;
+  height: 13px;
+  border-radius: 2px;
+  background: #2b2a28;
+}
+
+.tbtn.off .ic-stop {
+  background: #cfc5b2;
+}
+
+/* 圆形播放键：只放图标，文字交给 aria-label */
+.play {
+  box-sizing: border-box;
+  flex: none;
+  width: 54px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000000;
+  border: 3px solid #2b2a28;
+  border-radius: 50%;
+  box-shadow: 4px 4px 0 #2b2a28;
+}
+
+/* 播放中＝黄底黑暂停条；暂停＝黑底黄三角 + 一圈黄光，跟「还没播」区分 */
+.play.on {
+  background: #febf03;
+}
+
+.play.paused {
+  box-shadow: 4px 4px 0 #2b2a28, 0 0 0 3px rgba(254, 191, 3, 0.5);
+}
+
+.play-hover {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 #2b2a28;
+}
+
+/* 三角形重心偏左，往右挪 2px 才看着居中；用 transform 避免影响 flex 居中 */
+.ic-go {
+  width: 0;
+  height: 0;
+  transform: translateX(2px);
+  border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent;
+  border-left: 13px solid #febf03;
+}
+
+.ic-pause {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ic-pause .bar {
+  width: 4px;
+  height: 15px;
+  border-radius: 1.5px;
+  background: #000000;
+}
+
+.pills {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: none;
+  width: 100%;
+}
+
+.pill {
+  box-sizing: border-box;
+  height: 40px;
+  line-height: 36px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: #000000;
+  background: #ffffff;
+  border: 2px solid #2b2a28;
+  border-radius: 9px;
+  box-shadow: 3px 3px 0 #2b2a28;
+}
+
+/* 鼓点开关里是「灯 + 文字」，用 flex 排成一行 */
+.pill.drum {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  gap: 5px;
+}
+
+/* 开到黄色＝有鼓，关掉用虚线和灰字，一眼能分辨 */
+.pill.drum .led {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  box-sizing: border-box;
+  background: #2b2a28;
+}
+
+.pill.drum.on {
+  background: #febf03;
+}
+
+.pill.drum.off {
+  color: #b5ada0;
+  border-style: dashed;
+  border-color: #cfc5b2;
+  box-shadow: 3px 3px 0 #e2d9c7;
+}
+
+.pill.drum.off .led {
+  background: transparent;
+  border: 2px solid #cfc5b2;
+}
+
+/* 「听本页」在播放中置灰：不能点，也不跟着按下去 */
+.pill.listen.off {
+  color: #b5ada0;
+  background: #f5f0e6;
+  border-color: #cfc5b2;
+  box-shadow: 3px 3px 0 #d9cfbc;
+}
+
+.pill-hover {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #2b2a28;
+}
+
+.pill.drum.off.pill-hover {
+  box-shadow: 1px 1px 0 #e2d9c7;
+}
+
+.nav {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  flex: none;
+}
+
+.tabs {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+}
+
+.tab {
+  flex: none;
+  width: 30px;
+  box-sizing: border-box;
+  height: 32px;
+  line-height: 28px;
+  padding: 0;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 800;
+  color: #000000;
+  background: #ffffff;
+  border: 2px solid #2b2a28;
+  border-radius: 9px;
+  box-shadow: 3px 3px 0 #2b2a28;
+}
+
+/* 小地图：13 行 × 整首步数，黄色方块是当前页 */
+.mini {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: #fffdf8;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(43, 42, 40, 0.07) 0,
+    rgba(43, 42, 40, 0.07) 1px,
+    transparent 1px,
+    transparent 12.5%
+  );
+  border: 2px solid #2b2a28;
+  border-radius: 9px;
+  box-shadow: 3px 3px 0 #2b2a28;
+}
+
+.mini-window {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(254, 191, 3, 0.34);
+  border-left: 1px dashed #b08a00;
+  border-right: 1px dashed #b08a00;
+  pointer-events: none;
+}
+
+.mini-dot {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.mini-dot.drum {
+  width: 3px;
+  height: 3px;
+  margin: -1.5px 0 0 -1.5px;
+  opacity: 0.8;
+}
+
+.tab.on {
+  background: #febf03;
+  box-shadow: 1px 1px 0 #2b2a28;
+  transform: translate(2px, 2px);
+}
+
+.tab-hover {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #2b2a28;
+}
+
+/* ---------- 横屏兜底：谱板在左，控制区在右 ---------- */
+.page.land {
+  flex-direction: row;
+}
+
+.page.land .side {
+  width: 126px;
+  margin-left: 12px;
+}
+
+.page.land .head {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.page.land .tools {
+  justify-content: stretch;
+}
+
+.page.land .mini-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 26px;
+  line-height: 22px;
+  padding: 0;
+  font-size: 11px;
+}
+
+.page.land .nav {
+  flex-direction: column-reverse;
+  align-items: stretch;
+  gap: 6px;
+  margin-top: auto;
+}
+
+.page.land .tabs {
+  gap: 4px;
+}
+
+.page.land .tab {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  height: 26px;
+  line-height: 22px;
+  font-size: 12px;
+}
+
+.page.land .mini {
+  flex: none;
+  width: 100%;
+  height: 44px;
+}
+
+/* 横屏右侧只有 126px：圆形播放键居中，下面三个按钮一行 */
+.page.land .dock {
+  align-items: center;
+}
+
+/* 126px 里塞下 30 + 7 + 44 + 7 + 30，还留了点余量 */
+.page.land .transport {
+  gap: 7px;
+}
+
+.page.land .play {
+  width: 44px;
+  height: 44px;
+}
+
+.page.land .tbtn {
+  width: 30px;
+  height: 30px;
+  box-shadow: 2px 2px 0 #2b2a28;
+}
+
+.page.land .ic-stop {
+  width: 11px;
+  height: 11px;
+}
+
+.page.land .ic-pause .bar {
+  width: 3px;
+  height: 12px;
+}
+
+.page.land .ic-go {
+  border-top-width: 7px;
+  border-bottom-width: 7px;
+  border-left-width: 11px;
+}
+
+.page.land .rw-bar {
+  width: 2px;
+  height: 10px;
+}
+
+.page.land .rw-tri {
+  border-top-width: 5px;
+  border-bottom-width: 5px;
+  border-right-width: 7px;
+}
+
+/* 横屏右侧只有 126px：3 个按钮排成一行就够 */
+.page.land .pills {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.page.land .pill {
+  height: 30px;
+  line-height: 24px;
+  font-size: 11px;
+}
+
+/* 横屏一格不到 40px：鼓点按钮里的指示灯收小 */
+.page.land .pill.drum {
+  gap: 3px;
+  font-size: 11px;
+}
+
+.page.land .pill.drum .led {
+  width: 5px;
+  height: 5px;
+}
+
+/* ---------- 竖屏：顶栏 / 谱板 / 分页 / 底栏 ---------- */
+.page.port {
+  flex-direction: column;
+}
+
+.page.port .side {
+  display: contents;
+}
+
+.page.port .head {
+  order: 0;
+  margin-bottom: 8px;
+}
+
+.page.port .stage {
+  order: 1;
+}
+
+.page.port .nav {
+  order: 2;
+  margin-top: 12px;
+}
+
+/* 竖屏底栏：三个按钮一行，圆形播放键居中放在下面 */
+.page.port .dock {
+  order: 3;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.page.port .pills {
+  flex: none;
+  flex-direction: row;
+  gap: 6px;
+  width: 100%;
+}
+
+.page.port .pill {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 40px;
+  line-height: 36px;
+}
+
+.page.port .pill.drum {
+  line-height: 1;
+}
+
+/* ---------- 遮罩 / 确认弹窗 / 设置面板 ---------- */
+.mask {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.35);
+  z-index: 100;
+}
+
+.dialog {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 110;
+  box-sizing: border-box;
+  width: 86%;
+  max-width: 360px;
+  transform: translate(-50%, -50%);
+  padding: 22px 20px 18px;
+  background: #ffffff;
+  border: 3px solid #000000;
+  border-radius: 16px;
+  box-shadow: 6px 6px 0 #000000;
+}
+
+.dialog-title {
+  display: block;
+  font-size: 18px;
+  font-weight: 800;
+  color: #000000;
+  letter-spacing: 0.06em;
+}
+
+.dialog-desc {
+  display: block;
+  margin-top: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #666666;
+}
+
+.dialog-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.dialog-btn {
+  flex: 1;
+  box-sizing: border-box;
+  height: 44px;
+  line-height: 38px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+  border: 2px solid #000000;
+  border-radius: 8px;
+  box-shadow: 3px 3px 0 #000000;
+}
+
+.dialog-btn.ghost {
+  color: #000000;
+  background: #ffffff;
+}
+
+.dialog-btn.primary {
+  color: #000000;
+  background: #febf03;
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 101;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  max-height: 76%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #ffffff;
+  border: 3px solid #000000;
+  border-bottom: none;
+  border-radius: 16px 16px 0 0;
+  padding: 14px 18px calc(16px + env(safe-area-inset-bottom));
+  box-shadow: 0 -6px 0 #000000;
+}
+
+.page.land .sheet {
+  left: 0;
+  right: 0;
+  top: 50%;
+  bottom: auto;
+  width: 86%;
+  max-width: 520px;
+  max-height: 82%;
+  margin: 0 auto;
+  transform: translateY(-50%);
+  border: 3px solid #000000;
+  border-radius: 16px;
+  padding: 14px 18px 18px;
+  box-shadow: 6px 6px 0 #000000;
+}
+
+.sheet-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.sheet-title {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #000000;
+}
+
+.sheet-close {
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  line-height: 26px;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 700;
+  color: #000000;
+  background: #ffffff;
+  border: 2px solid #000000;
+  border-radius: 8px;
+  box-shadow: 2px 2px 0 #000000;
+}
+
+.sheet-body {
+  flex: 1;
+  min-height: 0;
+  max-height: 100%;
+  overflow-x: hidden;
+}
+
+.group {
+  margin: 12px 2px 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #666666;
+  letter-spacing: 0.08em;
+}
+
+.opts {
+  display: flex;
+  gap: 8px;
+}
+
+.opt {
+  flex: 1;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 2px solid #000000;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 3px 3px 0 #000000;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.opt-name {
+  font-size: 16px;
+  font-weight: 800;
+  color: #000000;
+}
+
+.opt-tip {
+  font-size: 11px;
+  color: #666666;
+}
+
+.opt.on {
+  background: #febf03;
+}
+
+.opt.on .opt-tip {
+  color: #444444;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  box-sizing: border-box;
+  padding: 0 14px;
+  height: 36px;
+  line-height: 32px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #000000;
+  background: #ffffff;
+  border: 2px solid #000000;
+  border-radius: 8px;
+  box-shadow: 3px 3px 0 #000000;
+}
+
+.chip.on {
+  background: #febf03;
+}
+
+/* 曲库：两行一张卡，名字 + 出处 */
+.songs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.song {
+  flex: 1 1 calc(50% - 4px);
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 8px 12px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: #ffffff;
+  border: 2px solid #000000;
+  border-radius: 10px;
+  box-shadow: 3px 3px 0 #000000;
+}
+
+.song-name {
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #000000;
+}
+
+.song-tip {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #a09684;
+}
+
+.song-hover {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #000000;
+  background: #febf03;
+}
+
+.song-hover .song-tip {
+  color: #6b5f4c;
+}
+
+.lib-note {
+  margin: 12px 2px 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #a09684;
+}
+
+.tempo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.step {
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  line-height: 38px;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 800;
+  color: #000000;
+  background: #ffffff;
+  border: 2px solid #000000;
+  border-radius: 8px;
+  box-shadow: 3px 3px 0 #000000;
+}
+
+.step.off {
+  color: #b5ada0;
+  border-color: #cfc5b2;
+  background: #f5f0e6;
+  box-shadow: 3px 3px 0 #d9cfbc;
+}
+
+.step-hover {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #000000;
+}
+
+.tempo-mid {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.bpm {
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1;
+  color: #000000;
+}
+
+.bpm-unit {
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #a09684;
+}
+
+.tempo-hint {
+  margin: 12px 2px 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #a09684;
+}
+
+.inst-wrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.page.land .inst-wrap {
+  flex-direction: row;
+  gap: 18px;
+}
+
+.page.land .inst-wrap .col {
+  flex: 1;
+  min-width: 0;
+}
+
+.page.land .opts {
+  flex-direction: column;
+}
+
+.page.land .opt {
+  flex: none;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 12px;
+}
+
+.page.land .chip {
+  padding: 0 12px;
+}
