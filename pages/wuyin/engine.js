@@ -81,7 +81,7 @@ const EXAMPLES = [
   //   第4页 花(5 二分，收在徵上；剩下的空拍就是原谱的休止)
   // 徵调式下音级要相对主音数：徵=0 羽=1 宫=2 商=3 角=4。
   // 宫调式下谱板最高只到羽，1̇（高音宫）会被压到低八度的宫，所以这首必须用徵调式。
-  { id: 'moli', name: '茉莉花', tip: '江苏民歌 · 徵调式', kit: 'slow', bpm: 76, mode: 3,
+  { id: 'moli', name: '茉莉花', tip: '江苏民歌 · 徵调式', kit: 'slow', bpm: 90, mode: 3,
     notes: [
       // 好：3（角），四分音符占 4 步
       [4, 0, 0],
@@ -381,6 +381,8 @@ const MELODY_STYLES = {
 }
 
 const MELODY_STYLE = 'ancient'
+// 随机旋律的速度区间：快慢都由它兜住，具体值每次随机后再对齐到 BPM_STEP
+const RANDOM_BPM = [90, 120]
 
 function pickWeighted(pairs, rnd) {
   let sum = 0
@@ -695,6 +697,16 @@ function randomMelody(song, rand, styleId) {
   addHarmony(song, entries, rnd)
 
   randomKit(song, rnd)
+  // 速度也跟着换：只在快慢上做文章，调式和宫音留给用户，不擅自改。
+  // 先把区间里所有 5 的倍数列出来，再排除当前速度——否则范围窄的时候
+  // 很容易随机回同一个值，看起来就像「速度没变」。
+  const lo = Math.max(BPM_MIN, RANDOM_BPM[0])
+  const hi = Math.min(BPM_MAX, RANDOM_BPM[1])
+  const picks = []
+  for (let v = Math.ceil(lo / BPM_STEP) * BPM_STEP; v <= hi; v += BPM_STEP) {
+    if (v !== song.bpm) picks.push(v)
+  }
+  if (picks.length) song.bpm = picks[Math.floor(rnd() * picks.length)]
   return song
 }
 
