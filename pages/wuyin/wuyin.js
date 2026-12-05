@@ -427,12 +427,16 @@ Page({
     const hz = engine.scale(this.song.mode, this.song.key).hz
     // 鼓点关掉时只是不发声，音符还在，谱板上显示为灰
     const drums = engine.drumsOn(this.song)
+    // 同一步上常常叠着和弦：最上面那个音是旋律，其余的和声压低，
+    // 否则 4 个拨弦一起响会盖住旋律，还可能削波
+    let top = -1
+    for (let r = 0; r < engine.MELODY_ROWS; r++) if (this.song.notes[r][step]) top = r
     for (let r = 0; r < engine.ROWS; r++) {
       if (!this.song.notes[r][step]) continue
       if (r >= engine.MELODY_ROWS) {
         if (drums) synth.playDrum(r - engine.MELODY_ROWS, when)
       } else {
-        synth.playNote(r, hz[r], when, dur * 1.7)
+        synth.playNote(r, hz[r], when, dur * 1.7, r === top ? 1 : 0.5)
       }
     }
   },

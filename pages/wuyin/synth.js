@@ -95,22 +95,23 @@ function createSynth() {
     return buffer
   }
 
-  function playPluck(hz, when) {
+  function playPluck(hz, when, vel) {
     const src = ctx.createBufferSource()
     src.buffer = pluckBuffer(hz)
     const gain = ctx.createGain()
-    gain.gain.value = 0.55
+    gain.gain.value = 0.55 * (vel === undefined ? 1 : vel)
     src.connect(gain)
     gain.connect(bus)
     src.start(when)
   }
 
   // 简易钢琴：多谐波 + 快起慢落，略带键击噪声
-  function playPiano(hz, when, dur) {
+  function playPiano(hz, when, dur, vel) {
+    const v = vel === undefined ? 1 : vel
     const hold = Math.max(0.55, Math.min(1.8, dur * 1.15))
     const env = ctx.createGain()
     env.gain.setValueAtTime(0.0001, when)
-    env.gain.linearRampToValueAtTime(0.9, when + 0.01)
+    env.gain.linearRampToValueAtTime(0.9 * v, when + 0.01)
     env.gain.exponentialRampToValueAtTime(0.28, when + 0.18)
     env.gain.exponentialRampToValueAtTime(0.0001, when + hold)
     const filter = ctx.createBiquadFilter()
@@ -149,7 +150,7 @@ function createSynth() {
       hp.frequency.value = Math.min(4500, hz * 10)
       hp.Q.value = 1.4
       const hg = ctx.createGain()
-      hg.gain.setValueAtTime(0.045, when)
+      hg.gain.setValueAtTime(0.045 * v, when)
       hg.gain.exponentialRampToValueAtTime(0.001, when + 0.04)
       hammer.connect(hp)
       hp.connect(hg)
@@ -159,7 +160,8 @@ function createSynth() {
     }
   }
 
-  function playBell(hz, when) {
+  function playBell(hz, when, vel) {
+    const v = vel === undefined ? 1 : vel
     const ratios = [1, 2.76, 5.4, 8.93]
     const amps = [0.42, 0.2, 0.1, 0.05]
     const decs = [1.5, 0.8, 0.45, 0.28]
@@ -167,7 +169,7 @@ function createSynth() {
       const osc = ctx.createOscillator()
       osc.frequency.value = hz * ratios[i]
       const gain = ctx.createGain()
-      gain.gain.setValueAtTime(amps[i], when)
+      gain.gain.setValueAtTime(amps[i] * v, when)
       gain.gain.exponentialRampToValueAtTime(0.0001, when + decs[i])
       osc.connect(gain)
       gain.connect(bus)
@@ -254,11 +256,12 @@ function createSynth() {
     abort: abort,
     get ready() { return !!ctx },
     setInstrument(index) { inst = index },
-    playNote(row, hz, when, dur) {
+    playNote(row, hz, when, dur, vel) {
       if (!ctx) return
-      if (inst === 1) playPiano(hz, when, dur)
-      else if (inst === 2) playBell(hz, when)
-      else playPluck(hz, when)
+      const v = vel === undefined ? 1 : vel
+      if (inst === 1) playPiano(hz, when, dur, v)
+      else if (inst === 2) playBell(hz, when, v)
+      else playPluck(hz, when, v)
     },
     playDrum: playDrum,
     close() {
