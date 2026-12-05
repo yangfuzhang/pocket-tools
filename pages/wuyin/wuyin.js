@@ -106,6 +106,8 @@ Page({
 
   onHide() {
     this.pendingPlay = false
+    // 切后台已经停过一次，回来时关面板不该再自动开播
+    this.resumeState = null
     this.stopBpmHold()
     this.stop()
     this.flushDraft()
@@ -114,6 +116,7 @@ Page({
   onUnload() {
     this.alive = false
     this.pendingPlay = false
+    this.resumeState = null
     this.stopBpmHold()
     this.stop()
     this.flushDraft()
@@ -141,7 +144,11 @@ Page({
         if (this.pendingPlay) {
           this.pendingPlay = false
           this.start()
+        } else if (this.resumeState) {
+          // 打开面板前在播/暂停过：挂载完把状态接回去
+          this.carryOn(this.resumeState)
         }
+        this.resumeState = null
       })
   },
 
@@ -530,7 +537,11 @@ Page({
     const panel = event.currentTarget.dataset.panel
     if (!PANEL_TITLES[panel]) return
     synth.ensure()
-    // 面板打开时谱板被卸掉，继续播放会只剩调度没有画面
+    // 面板会把谱板（原生 canvas）卸掉，播放必须先停才不会只剩调度没有画面。
+    // 但停在哪、当时是不是在播要记下来，关掉面板后照原样接上。
+    this.resumeState = this.playing || this.paused
+      ? { playing: this.playing, paused: this.paused, pos: this.pos, limit: this.limit }
+      : null
     this.stop()
     this.cancelFrame()
     // 卸掉原生 canvas，避免穿出弹窗
@@ -550,6 +561,31 @@ Page({
       // canvas 被 wx:if 重建，重新挂载
       this.mount()
     })
+  },
+
+  // 关掉面板后把播放状态接回去：位置、页面、是否在播都要跟打开面板前一致。
+  // 在播的从原来那一步接着播；暂停的仍停在那一步；本来没播的什么都不用做。
+  carryOn(state) {
+    const pos = state.pos || 0
+    const pages = Math.max(1, Math.round(engine.STEPS / this.steps))
+    const page = Math.floor((pos % engine.STEPS) / this.steps) % pages
+    if (page !== this.data.page) {
+      this.setData({ page: page })
+      this.syncMiniWindow(page)
+    }
+    this.board.setPage(page)
+    if (state.playing) {
+      this.start(pos, state.limit)
+      return
+    }
+    // 打开面板前是按了暂停的：关掉后仍停在原地，等用户按播放
+    this.pos = pos
+    this.playing = false
+    this.paused = true
+    this.limit = 0
+    this.board.setPaused(pos % engine.STEPS)
+    this.setData({ playing: false, paused: true })
+    this.queue()
   },
 
   noop() {},
@@ -649,6 +685,8 @@ Page({
   freshSong() {
     // 播放中换曲会串音，先停
     this.stop()
+    // 换了曲子就不该再接着上一首的进度，面板关掉后直接从头播新曲子
+    this.resumeState = null
     this.syncData()
     if (this.data.page !== 0) this.setData({ page: 0 })
     this.refresh()
@@ -666,6 +704,8 @@ Page({
 
   onClear() {
     this.stop()
+    // 清空后的谱板不该承接打开面板前的进度
+    this.resumeState = null
     this.cancelFrame()
     this.board = null
     this.canvas = null
