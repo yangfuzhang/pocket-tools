@@ -2,8 +2,11 @@ const engine = require('./engine')
 const { createSynth } = require('./synth')
 const { createBoard, COLORS, MUTED } = require('./grid')
 
-// 行数从 14 改成 13，旧的 80 字符草稿解不出来，换个 key 免得反复读旧值
-const DRAFT_KEY = 'pocket-tools-wuyin-draft-v6'
+// 行数从 14 改成 13，旧的 80 字符草稿解不出来，换个 key 免得反复读旧值。
+// v7：曲库里的《小星星》改过两轮旋律，旧草稿会一直盖住曲库（打开页面读的是草稿，
+// 不点曲库就看不到新数据），换 key 让这份过时的草稿失效一次。
+// v8：同样的原因，《茉莉花》改成徵调式并按原谱重排过。
+const DRAFT_KEY = 'pocket-tools-wuyin-draft-v8'
 const PANEL_TITLES = { settings: '设置', lib: '曲库' }
 const synth = createSynth()
 
