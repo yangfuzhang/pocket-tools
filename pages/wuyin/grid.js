@@ -46,6 +46,12 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath()
 }
 
+// 把 #RRGGBB 调成半透明：键帽的浅底和描边都靠它，避免给每种颜色再手写一遍 rgba
+function fade(hex, alpha) {
+  const n = parseInt(hex.slice(1), 16)
+  return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + alpha + ')'
+}
+
 // 一块积木：正面 + 底部厚度 + 一点投影
 function drawBlock(ctx, x, bottom, w, h, r, color, sx, sy) {
   const radius = Math.max(2, Math.min(6, w * 0.22))
@@ -205,31 +211,52 @@ function createBoard(ctx) {
     }
 
     // 行名：低八度在文字下方点一个小点，跟简谱的八度记号一致。
-    // 按住行名可以试听这一行，所以按下时给个胶囊形的高亮，让人知道点中了。
+    // 左边这一列是可以按下去试听的，所以画成「键帽」——浅色底 + 同色描边 +
+    // 底边一道深色，看起来就是个能按的实体按钮，而不是一行印刷文字。
+    // 按住时整块填实、下沉 1px，和页面里其它 neo-brutal 按钮的按下反馈一致。
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.font = '800 11px ' + FONT
-    const labelX = m.padL * 0.5
-    const dotR = Math.max(1, Math.min(1.6, m.rowH * 0.055))
-    const dotY = Math.min(7.2, m.rowH * 0.33)
-    if (labelRow >= 0) {
-      const c = labelRow >= MELODY && drumMuted ? MUTED : COLORS[labelRow]
-      const y = rowY(m, labelRow)
-      ctx.fillStyle = c.c
-      ctx.globalAlpha = 0.22
-      roundRect(ctx, 2, y - m.rowH * 0.4, m.padL - 8, m.rowH * 0.8, m.rowH * 0.4)
-      ctx.fill()
-      ctx.globalAlpha = 1
-    }
+    const capX = 3
+    const capW = m.padL - 9
+    // 键帽高度跟着行高走。行高被压到 12px 以下（极矮的画布）时不再画键帽，
+    // 退回成纯文字——否则 11px 的字根本塞不进 9px 的框，还会互相压住。
+    const capped = m.rowH >= 13
+    const capH = capped ? Math.min(24, m.rowH - 3.5) : 0
+    const capR = Math.min(6, capH / 2)
+    const labelX = capX + capW / 2
+    const dotR = Math.max(1, Math.min(1.6, (capped ? capH : m.rowH) * 0.075))
     for (let r = 0; r < ROWS; r++) {
       const label = labels[r]
       const text = label && label.text !== undefined ? label.text : (label || '')
-      const y = rowY(m, r) + 0.5
-      ctx.fillStyle = r >= MELODY && drumMuted ? MUTED.t : COLORS[r].t
-      ctx.fillText(text, labelX, y)
-      if (label && label.low) {
+      const c = r >= MELODY && drumMuted ? MUTED : COLORS[r]
+      const pressed = capped && labelRow === r
+      const y = rowY(m, r)
+      const top = y - capH / 2 + (pressed ? 1 : 0)
+      if (capped) {
+        ctx.fillStyle = pressed ? c.c : fade(c.c, 0.14)
+        roundRect(ctx, capX, top, capW, capH, capR)
+        ctx.fill()
+        ctx.lineWidth = 1.4
+        ctx.strokeStyle = pressed ? c.d : fade(c.d, 0.5)
+        ctx.stroke()
+        // 底边那道深色只在没按下时画：键帽被按下去，厚度就没了
+        if (!pressed && capH >= 14) {
+          ctx.fillStyle = fade(c.d, 0.42)
+          roundRect(ctx, capX + 2, top + capH - 3, capW - 4, 2, 1)
+          ctx.fill()
+        }
+      }
+      // 低八度的点挤在文字下方，键帽矮的时候（横屏）就省掉，免得压到边框
+      const low = label && label.low
+      const shift = low && capH >= 16 ? -2.4 : 0
+      // 按下时文字用墨色而不是白字：黄、青、浅灰这几档颜色上白字根本看不清，
+      // 墨色在全部 13 种颜色上都够对比度，也和页面里其它按钮的文字一致。
+      ctx.fillStyle = pressed ? INK : c.t
+      ctx.fillText(text, labelX, y + 0.5 + shift)
+      if (low && (!capped || capH >= 16)) {
         ctx.beginPath()
-        ctx.arc(labelX, y + dotY, dotR, 0, Math.PI * 2)
+        ctx.arc(labelX, y + 0.5 + shift + dotR * 2 + 3.4, dotR, 0, Math.PI * 2)
         ctx.fill()
       }
     }
